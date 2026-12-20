@@ -1,0 +1,4 @@
+description = 'Module slots per category. Only non-gameplay demo modules in this phase.'
+dependencies {
+    api project(':clickgui')
+}

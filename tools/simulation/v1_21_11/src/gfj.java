@@ -1,0 +1,13 @@
+public class gfj {
+    static gfj I;
+    public gsb x;
+    public hnh s;
+    public hif r;
+    public gio g = new gio();
+    final giq gui = new giq();
+    final gfi kb = new gfi();
+    final hob gr = new hob();
+    public static gfj V() { return I; }
+    public void x() { /* client tick */ }
+    public void a(gsb screen) { if (x != null) x.aZ_(); x = screen; }
+}

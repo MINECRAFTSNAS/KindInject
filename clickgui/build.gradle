@@ -1,0 +1,4 @@
+description = 'Render-agnostic ClickGUI (layout, state, animation, theme). Version renderers live in the adapters.'
+dependencies {
+    api project(':client-core')
+}

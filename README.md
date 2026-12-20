@@ -1,0 +1,110 @@
+# KindInject — Minecraft 运行时注入客户端框架（1.8.9 / 1.21.11）
+
+**中文** | [English](README.en.md)
+
+KindInject 是一个**独立于 Forge/Fabric** 的 Minecraft Java 版运行时客户端框架：桌面注入器（Injector）通过 Java Attach API 把 Java Agent 加载进**你自己启动的**原版 Minecraft 进程，Agent 用 ASM 在运行时挂钩游戏方法，初始化客户端核心，并在游戏内绘制 ClickGUI。
+
+> 当前阶段只包含注入框架、客户端核心、ClickGUI 和注入状态验证。Combat / Movement / Player / Render / Other 五个分类目前只有**无游戏影响的 Demo 模块**，具体功能留给日后接入的、具有合法授权的模块。
+
+## 功能一览
+
+| 部分 | 内容 |
+|---|---|
+| Injector | Java 21 + Swing + FlatLaf 深色界面；自动扫描 Minecraft JVM；进程/版本/Java/Loader 识别；真实进度条（等待外部 JVM 时显示不确定进度）；阶段清单；实时彩色日志（清空 / 复制 / 保存 / 自动滚动）；滚动日志文件 `logs/injector.log` |
+| 握手 | 仅绑定 `127.0.0.1` 的一次性回调端口 + 随机 Token；区分 JVM Attach、Agent 加载、Client Core、版本适配、Hook 注册、Hook 在游戏线程触发、ClickGUI 注册；全部必需阶段通过才显示 **INJECTION SUCCESS**，否则显示 **PARTIAL INITIALIZATION** 并指出失败阶段 |
+| Agent | `agentmain` + `premain`；Java 8 字节码（同时运行于 Java 8 与 Java 21）；Hook Bridge 放到 bootstrap class path，任何 ClassLoader 都可调用；ASM 已重定位到 `com.kindinject.shaded.asm` |
+| 版本适配 | 1.8.9（Notch 名 / MCP stable_22，LWJGL2，GuiScreen）与 1.21.11（Mojang 官方映射，GLFW，Screen / GuiGraphics）各自独立实现；映射表注入前逐项对照运行中的类校验 |
+| ASM | HookRegistry 防重复；按类名 + 方法名 + 描述符精确匹配；仅处理游戏 ClassLoader 的目标类；保存原始字节码（`kindinject/dumps/`）；幂等；失败时类保持原样并报告 |
+| Client Core | EventBus（Tick / Render2D / Render3D / Key / World / Player / Input 事件均来自真实 Hook）、Module / Category / Settings、ModuleManager（注册、查询、开关、生命周期、配置保存读取、事件订阅） |
+| ClickGUI | 右 Shift 开关（防抖、聊天/背包等界面打开时不抢占）；五分类标签；圆角、阴影、悬停、开关动画、拖动窗口、自适应分辨率；不暂停游戏、不覆盖全屏（1.21.11 关闭了背景模糊） |
+| 日志 | 游戏内日志通过游戏自己的 Log4j（反射）写入 `logs/latest.log`，格式 `[Client] ...`；失败时回退到游戏 stdout + `kindinject/logs/agent.log` 并在 Injector 中报告 |
+
+## 支持矩阵
+
+| 环境 | 状态 |
+|---|---|
+| 原版 1.8.9 + Java 8（HotSpot） | ✅ 支持（Notch 运行时名） |
+| 原版 1.21.11 + Java 21（HotSpot） | ✅ 支持（官方混淆运行时名） |
+| Forge / Fabric / Quilt / NeoForge / OptiFine / LaunchWrapper | ⛔ 会被识别并**明确拒绝**（运行时名称不同，本阶段未适配） |
+| 其他版本 | ⛔ 拒绝并提示 |
+| OpenJ9 | ⚠️ 未测试 |
+
+> 重要：请先阅读 [reports/injection-report.md](reports/injection-report.md) 了解哪些验证在真实游戏中完成、哪些是模拟验证。
+
+## 快速开始
+
+需要：**JDK 21+**（注入器需要 `jdk.attach` 模块，JRE 不行）。
+
+```bash
+./gradlew dist          # Windows: gradlew.bat dist
+```
+
+产物：
+
+```text
+build/
+├── injector/
+│   ├── MinecraftInjector.jar
+│   ├── MinecraftInjector.bat     # Windows 启动脚本
+│   └── MinecraftInjector.sh
+├── agent/
+│   └── MinecraftClientAgent.jar
+└── libs/
+    └── DEPENDENCIES.txt          # 依赖已打包进两个 JAR
+```
+
+1. 用官方启动器启动原版 **1.8.9** 或 **1.21.11**（与注入器同一个 Windows 用户，不要一个管理员一个普通用户）。
+2. 双击 `build/injector/MinecraftInjector.bat`，点 **Refresh**，选中进程，点 **Inject**。
+3. 看到 **INJECTION SUCCESS** 后回到游戏，按 **右 Shift** 打开 ClickGUI；再按右 Shift、ESC 或右上角 `x` 关闭。
+
+命令行模式（也用于自动化测试）：
+
+```bash
+java -jar MinecraftInjector.jar --list
+java -jar MinecraftInjector.jar --inject <pid> [--agent path/to/MinecraftClientAgent.jar]
+```
+
+关于 EXE：Linux 构建环境无法生成 Windows 原生 EXE，因此没有提交一个“看起来能用”的假 EXE。在 Windows 上运行 `scripts/build-exe.ps1` 可用 jpackage 生成自带运行时（含 jdk.attach）的 `MinecraftInjector.exe`（该脚本尚未在 Windows 上实测）。
+
+## 项目结构
+
+```text
+common/                    握手协议、阶段、版本常量（Java 8）
+adapter-api/               MinecraftAdapter、MappingTable、GameHook/InsertCallHook、HookBridge（Java 8）
+client-core/               Client、EventBus、Module/Category/Settings、ModuleManager（Java 8）
+clickgui/                  与版本无关的 ClickGUI 布局/动画/主题（Java 8）
+modules/                   五个分类的模块槽 + Demo 模块（Java 8）
+version-adapter/
+  minecraft-1.8.9/         Minecraft189Adapter / Mappings / Hooks / Input / Renderer / ClickGUI
+  minecraft-1.21.11/       Minecraft12111Adapter / Mappings / Hooks / Input / Renderer / ClickGUI
+agent/                     AgentMain、AgentBootstrap、HandshakeManager、AgentLogger、instrumentation/*
+injector/                  ui/*、process/*、attach/*、logging/*（Java 21）
+tools/simulation/          模拟运行时（桩类，非真实 Minecraft）+ run-sim.sh
+reports/                   构建、兼容性、注入、测试报告与已知问题
+scripts/                   启动脚本与 EXE 打包脚本
+```
+
+## 如何接入新模块
+
+继承 `com.kindinject.client.module.Module`，实现 `onEnable/onDisable`，按需覆盖 `onUpdate/onRender2D/onRender3D`，在 `modules/` 对应分类的 `create(...)` 中注册即可。只接入你有权使用的代码，不要把其他客户端的私有代码或未授权二进制当依赖。
+
+## 测试
+
+```bash
+./gradlew test                                              # 33 个单元/字节码测试
+tools/simulation/run-sim.sh 1.21.11 <JDK21> <JDK21>         # 模拟运行时端到端
+tools/simulation/run-sim.sh 1.8.9   <JDK8>  <JDK21>
+```
+
+字节码测试会读取 `../mc/` 下的真实客户端 JAR 与官方映射（可用 `-Dkindinject.mc.dir=` 指定）；缺失时自动跳过。客户端 JAR 不随仓库分发。
+
+## 安全与边界
+
+- 只操作当前用户自己启动的 Minecraft 进程；Attach 被拒绝时如实报错，不绕过 JVM 限制。
+- 不隐藏进程或 Agent，不做反作弊绕过、提权、持久化或系统级注入，不使用 Native DLL 注入。
+- 命令行中的 `--accessToken` 等会话凭据在界面和日志中自动脱敏。
+- 请遵守服务器规则与 Minecraft EULA。
+
+## 报告
+
+[构建](reports/build-report.md) · [兼容性](reports/compatibility-report.md) · [注入](reports/injection-report.md) · [测试](reports/test-report.md) · [已知问题](reports/known-issues.md)

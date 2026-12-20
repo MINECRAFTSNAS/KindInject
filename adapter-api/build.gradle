@@ -1,0 +1,9 @@
+description = 'Version adapter contracts, mapping resolution, hook bridge and ASM hook helpers (Java 8)'
+dependencies {
+    api project(':common')
+    api project(':clickgui')
+    api "org.ow2.asm:asm:${asmVersion}"
+    api "org.ow2.asm:asm-tree:${asmVersion}"
+    testImplementation "org.ow2.asm:asm-util:${asmVersion}"
+    testImplementation "org.ow2.asm:asm-analysis:${asmVersion}"
+}

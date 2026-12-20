@@ -1,0 +1,64 @@
+# 注入验证报告 / Injection Report
+
+## 验证等级说明
+
+| 等级 | 含义 |
+|---|---|
+| **编译验证** | 代码编译通过 |
+| **字节码验证** | 用 ASM 对**真实** 1.8.9 / 1.21.11 客户端 JAR 中的类执行 Hook 转换、生成 Screen 子类，并做数据流校验；映射表与官方映射逐项比对 |
+| **模拟验证** | 真实 Injector + 真实 Agent + 真实 JVM Attach（Java 8 与 Java 21），目标是 `tools/simulation` 中的**桩类**运行时：类名、方法名、描述符与真实客户端一致，但没有真实渲染/LWJGL/GLFW/游戏逻辑 |
+| **实际注入验证** | 在真实启动的 Minecraft 中注入 |
+
+**本次环境没有图形显示，也没有游戏资源和库，因此未执行“实际注入验证”。** 以下结论只到“模拟验证”为止。
+
+## 模拟验证结果（2026-12-20）
+
+| 步骤 | 1.8.9 桩（Java 8u514） | 1.21.11 桩（Java 21.0.13） |
+|---|---|---|
+| 扫描识别（主类 + 客户端 JAR + 参数 + 游戏目录） | ✅ | ✅ |
+| JVM Attach | ✅ | ✅ |
+| Agent 加载 | ✅（legacy “0” 回复已正确处理） | ✅ |
+| 版本检测 | ✅ 代码来源 `versions/1.8.9/1.8.9.jar` | ✅ `version.json` id=1.21.11 |
+| 游戏 Log4j 桥接 | ✅ log4j 2.0-beta9 | ✅ log4j 2.25.2 |
+| 映射校验 | ✅ 32 项 | ✅ 42 项 |
+| Hook 注册（retransform 已加载类） | ✅ 4/4 | ✅ 4/4 |
+| Tick Hook 在游戏主线程触发 | ✅ thread `main` | ✅ thread `main` |
+| ClickGUI 注册 | ✅ `kindinject_gen.ClickGuiScreen189` 继承 `axu` | ✅ `kindinject_gen.ClickGuiScreen12111` 继承 `gsb` |
+| Injector 显示 | ✅ INJECTION SUCCESS，100% | ✅ INJECTION SUCCESS，100% |
+| 右 Shift 打开 | ✅ | ✅ |
+| 绘制五个分类、Demo Module、版本号、RIGHT SHIFT 提示 | ✅ | ✅ |
+| 点击 Demo Module 切换为 ON（日志 `Module Demo Module [Combat] enabled`） | ✅ | ✅ |
+| GUI 打开时右 Shift 关闭 | ✅ | ✅ |
+| ESC 关闭 | ✅ | ✅ |
+| 不暂停游戏 | ✅ | ✅ |
+| `logs/latest.log` 中的 `[Client]` 记录 | ✅ 17 行 | ✅ 17 行 |
+| 失败路径：映射不符时报告 PARTIAL INITIALIZATION 并列出失败项 | ✅ | ✅ |
+| 二次注入：已成功则重发状态，失败后可从头重试 | ✅ | ✅ |
+
+模拟游戏中记录到的日志（1.21.11）：
+
+```text
+[KindInject-Bootstrap/INFO]: [Client] Injector attached successfully.
+[KindInject-Bootstrap/INFO]: [Client] Detected Minecraft Version: 1.21.11
+[KindInject-Bootstrap/INFO]: [Client] Detected Java Runtime: 21 (21.0.13.1)
+[KindInject-Bootstrap/INFO]: [Client] Client Core initialized.
+[KindInject-Bootstrap/INFO]: [Client] Minecraft Adapter loaded.
+[KindInject-Bootstrap/INFO]: [Client] EventBus initialized.
+[KindInject-Bootstrap/INFO]: [Client] ModuleManager initialized.
+[KindInject-Bootstrap/INFO]: [Client] Game Hooks registered.
+[KindInject-Bootstrap/INFO]: [Client] ClickGUI registered.
+[KindInject-Bootstrap/INFO]: [Client] Press RIGHT SHIFT to open ClickGUI.
+[KindInject-Bootstrap/INFO]: [Client] Injection completed successfully.
+```
+
+复现：`./gradlew dist && tools/simulation/run-sim.sh 1.21.11 <JDK21> <JDK21>`（1.8.9 用 JDK 8 作为目标）。
+
+## 尚需在真实游戏中确认
+
+1. 1.8.9：`Gui.drawRect` / `FontRenderer` 在 GuiIngame 尾部与 GuiScreen 中的 GL 状态（颜色、混合）是否完全正确。
+2. 1.21.11：通过 `GuiGraphics.fill/drawString` 延迟提交的绘制在 HUD 与 Screen 中的层级与透明度。
+3. 真实 LWJGL2 / GLFW 输入下右 Shift 的按下、重复与焦点行为。
+4. Windows 上的进程扫描（PowerShell CIM 命令行读取）、`javaw.exe` 识别与 Swing 界面实际观感。
+5. 官方启动器自带 Java 运行时下的 Attach 行为。
+
+建议测试清单：启动原版 → `--list` 确认识别 → Inject → 标题界面与进入世界后分别按右 Shift → 切换五个分类 → 点击 Demo Module → 拖动窗口 → 改变窗口大小/GUI 缩放 → 检查 `.minecraft/logs/latest.log`。

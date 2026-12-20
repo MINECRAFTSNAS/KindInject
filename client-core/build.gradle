@@ -1,0 +1,4 @@
+description = 'Client core: EventBus, modules, settings, config (Java 8, game independent)'
+dependencies {
+    api project(':common')
+}

@@ -1,0 +1,49 @@
+plugins {
+    id 'com.gradleup.shadow' version '8.3.5'
+}
+description = 'Java agent loaded into the Minecraft JVM (Java 8 bytecode, runs on Java 8 and 21)'
+
+dependencies {
+    implementation project(':common')
+    implementation project(':client-core')
+    implementation project(':clickgui')
+    implementation project(':modules')
+    implementation project(':adapter-api')
+    implementation project(':version-adapter:minecraft-1.8.9')
+    implementation project(':version-adapter:minecraft-1.21.11')
+    testImplementation "org.ow2.asm:asm-util:${asmVersion}"
+}
+
+// The hook bridge goes on the bootstrap class path at runtime, so it is packed as a nested jar
+// and excluded from the agent's own classes (one definition per JVM).
+def adapterApi = project(':adapter-api')
+tasks.register('bridgeJar', Jar) {
+    dependsOn adapterApi.tasks.named('classes')
+    archiveFileName = 'kindinject-bridge.jar'
+    destinationDirectory = layout.buildDirectory.dir('bridge')
+    from(adapterApi.sourceSets.main.output.classesDirs) { include 'com/kindinject/bridge/**' }
+}
+
+shadowJar {
+    archiveBaseName = 'MinecraftClientAgent'
+    archiveClassifier = ''
+    archiveVersion = ''
+    dependsOn tasks.named('bridgeJar')
+    from(tasks.named('bridgeJar').map { it.archiveFile }) { rename { 'kindinject-bridge.bin' } }
+    exclude 'com/kindinject/bridge/**'
+    exclude 'module-info.class', 'META-INF/versions/**', 'META-INF/*.SF', 'META-INF/*.RSA', 'META-INF/*.DSA'
+    relocate 'org.objectweb.asm', 'com.kindinject.shaded.asm'
+    manifest {
+        attributes(
+            'Manifest-Version': '1.0',
+            'Agent-Class': 'com.kindinject.agent.AgentMain',
+            'Premain-Class': 'com.kindinject.agent.AgentMain',
+            'Can-Redefine-Classes': 'true',
+            'Can-Retransform-Classes': 'true',
+            'Implementation-Title': 'KindInject Agent',
+            'Implementation-Version': project.version
+        )
+    }
+}
+tasks.named('jar') { enabled = false }
+tasks.named('assemble') { dependsOn shadowJar }

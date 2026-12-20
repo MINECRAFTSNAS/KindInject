@@ -1,0 +1,11 @@
+rootProject.name = 'KindInject'
+
+include 'common'
+include 'adapter-api'
+include 'client-core'
+include 'clickgui'
+include 'modules'
+include 'version-adapter:minecraft-1.8.9'
+include 'version-adapter:minecraft-1.21.11'
+include 'agent'
+include 'injector'

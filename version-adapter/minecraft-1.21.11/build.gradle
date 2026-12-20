@@ -1,0 +1,9 @@
+evaluationDependsOn(':adapter-api')
+description = 'Minecraft 1.21.11 runtime adapter (obfuscated vanilla client, Java 8 bytecode)'
+dependencies {
+    api project(':adapter-api')
+    api project(':client-core')
+    testImplementation project(':adapter-api').sourceSets.test.output
+    testImplementation "org.ow2.asm:asm-util:${asmVersion}"
+    testImplementation "org.ow2.asm:asm-analysis:${asmVersion}"
+}

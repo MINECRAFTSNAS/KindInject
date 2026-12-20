@@ -1,0 +1,58 @@
+// KindInject - Minecraft runtime injection client (1.8.9 / 1.21.11)
+// Everything except the injector targets Java 8 bytecode so it can run inside the 1.8.9 JVM.
+
+allprojects {
+    group = 'com.kindinject'
+    version = '0.1.0'
+    repositories { mavenCentral() }
+}
+
+def java8Modules = [':common', ':adapter-api', ':client-core', ':clickgui', ':modules',
+                    ':version-adapter:minecraft-1.8.9', ':version-adapter:minecraft-1.21.11', ':agent']
+
+subprojects { p ->
+    if (p.path == ':version-adapter') return
+    apply plugin: 'java-library'
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        // main code of in-game modules targets Java 8; tests and the injector use Java 21
+        options.release = (java8Modules.contains(p.path) && name == 'compileJava') ? 8 : 21
+        options.compilerArgs += ['-Xlint:-options']
+    }
+    dependencies {
+        testImplementation platform("org.junit:junit-bom:${junitVersion}")
+        testImplementation 'org.junit.jupiter:junit-jupiter'
+        testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    }
+    tasks.withType(Test).configureEach {
+        useJUnitPlatform()
+        testLogging { events 'failed'; exceptionFormat 'full' }
+        // Real client jars for bytecode verification tests (optional; tests skip when absent)
+        systemProperty 'kindinject.mc.dir', System.getProperty('kindinject.mc.dir', "${rootDir}/../mc")
+    }
+}
+
+// ---- distribution layout: build/injector, build/agent, build/libs ---------------------------
+tasks.register('dist') {
+    group = 'distribution'
+    description = 'Builds the runnable injector + agent into build/injector and build/agent'
+    dependsOn ':agent:shadowJar', ':injector:shadowJar'
+    doLast {
+        def out = layout.buildDirectory.get().asFile
+        copy { from project(':agent').layout.buildDirectory.file('libs/MinecraftClientAgent.jar'); into new File(out, 'agent') }
+        copy {
+            from project(':injector').layout.buildDirectory.file('libs/MinecraftInjector.jar')
+            from file('scripts/MinecraftInjector.bat')
+            from file('scripts/MinecraftInjector.sh')
+            into new File(out, 'injector')
+        }
+        // third-party libraries are shaded into the two jars; listed here for reference
+        def libs = new File(out, 'libs'); libs.mkdirs()
+        new File(libs, 'DEPENDENCIES.txt').text = """Shaded into MinecraftInjector.jar: com.formdev:flatlaf:${flatlafVersion}
+Shaded into MinecraftClientAgent.jar (relocated to com.kindinject.shaded.asm): org.ow2.asm:asm, asm-tree ${asmVersion}
+Runtime requirement for the injector: a full JDK 21+ (jdk.attach module), not a JRE.
+"""
+        println "Distribution in ${out}"
+    }
+}

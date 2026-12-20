@@ -1,0 +1,110 @@
+# KindInject — Minecraft Runtime Injection Client Framework (1.8.9 / 1.21.11)
+
+[中文](README.md) | **English**
+
+KindInject is a Minecraft Java Edition runtime client framework that is **independent of Forge/Fabric**. A desktop injector uses the Java Attach API to load a Java agent into a vanilla Minecraft process **that you started yourself**; the agent hooks game methods at runtime with ASM, initializes the client core and draws a ClickGUI inside the game.
+
+> This phase contains the injection framework, client core, ClickGUI and injection verification. The Combat / Movement / Player / Render / Other categories only hold **demo modules with no gameplay effect**; real features are left for future, properly licensed modules.
+
+## Features
+
+| Part | What it does |
+|---|---|
+| Injector | Java 21 + Swing + FlatLaf dark UI; automatic Minecraft JVM discovery; process / version / Java / loader detection; honest progress bar (indeterminate while waiting on the target JVM); stage checklist; live colored log (clear / copy / save / auto-scroll); rolling log file `logs/injector.log` |
+| Handshake | One-shot callback port bound to `127.0.0.1` + random token; distinguishes JVM attach, agent load, client core, version adapter, hook registration, hook fired on the game thread, ClickGUI registration; shows **INJECTION SUCCESS** only when every required stage passed, otherwise **PARTIAL INITIALIZATION** naming the failing stage |
+| Agent | `agentmain` + `premain`; Java 8 bytecode (runs on Java 8 and Java 21); hook bridge on the bootstrap class path so any class loader can reach it; ASM relocated to `com.kindinject.shaded.asm` |
+| Version adapters | Separate implementations for 1.8.9 (Notch names / MCP stable_22, LWJGL 2, GuiScreen) and 1.21.11 (Mojang official mappings, GLFW, Screen / GuiGraphics); every mapping is checked against the live classes before hooking |
+| ASM | HookRegistry rejects duplicates; exact class + method name + descriptor match; only the game class loader's targets are touched; original bytes kept (`kindinject/dumps/`); idempotent; on failure the class stays unmodified and the failure is reported |
+| Client core | EventBus (Tick / Render2D / Render3D / Key / World / Player / Input events, all from real hooks), Module / Category / Settings, ModuleManager (registration, lookup, toggling, lifecycle, config save/load, event subscription) |
+| ClickGUI | RIGHT SHIFT toggle (debounced, never steals chat/inventory screens); five category tabs; rounded corners, shadow, hover, toggle animation, draggable window, resolution aware; does not pause the game or cover the whole screen (background blur disabled on 1.21.11) |
+| Logging | In-game records go through the game's own Log4j (reflectively) into `logs/latest.log` as `[Client] ...`; on failure it falls back to game stdout + `kindinject/logs/agent.log` and reports that to the injector |
+
+## Support matrix
+
+| Environment | Status |
+|---|---|
+| Vanilla 1.8.9 + Java 8 (HotSpot) | ✅ supported (Notch runtime names) |
+| Vanilla 1.21.11 + Java 21 (HotSpot) | ✅ supported (official obfuscated runtime names) |
+| Forge / Fabric / Quilt / NeoForge / OptiFine / LaunchWrapper | ⛔ detected and **explicitly refused** (different runtime names, not adapted yet) |
+| Other versions | ⛔ refused with a message |
+| OpenJ9 | ⚠️ untested |
+
+> Important: read [reports/injection-report.md](reports/injection-report.md) to see what was verified against a real game and what was verified in simulation.
+
+## Quick start
+
+Requires **JDK 21+** (the injector needs the `jdk.attach` module; a JRE is not enough).
+
+```bash
+./gradlew dist          # Windows: gradlew.bat dist
+```
+
+Output:
+
+```text
+build/
+├── injector/
+│   ├── MinecraftInjector.jar
+│   ├── MinecraftInjector.bat     # Windows launcher
+│   └── MinecraftInjector.sh
+├── agent/
+│   └── MinecraftClientAgent.jar
+└── libs/
+    └── DEPENDENCIES.txt          # dependencies are shaded into the two jars
+```
+
+1. Start vanilla **1.8.9** or **1.21.11** from the official launcher (same Windows user as the injector; don't mix elevated and normal).
+2. Run `build/injector/MinecraftInjector.bat`, press **Refresh**, select the process, press **Inject**.
+3. After **INJECTION SUCCESS**, go back to the game and press **RIGHT SHIFT** to open the ClickGUI; RIGHT SHIFT, ESC or the `x` button close it.
+
+CLI mode (also used by automated tests):
+
+```bash
+java -jar MinecraftInjector.jar --list
+java -jar MinecraftInjector.jar --inject <pid> [--agent path/to/MinecraftClientAgent.jar]
+```
+
+About the EXE: a native Windows EXE cannot be produced in the Linux build environment, so no "looks-runnable" fake EXE is shipped. On Windows, `scripts/build-exe.ps1` uses jpackage to build `MinecraftInjector.exe` with a bundled runtime that includes jdk.attach (the script has not been run on Windows yet).
+
+## Layout
+
+```text
+common/                    handshake protocol, stages, version constants (Java 8)
+adapter-api/               MinecraftAdapter, MappingTable, GameHook/InsertCallHook, HookBridge (Java 8)
+client-core/               Client, EventBus, Module/Category/Settings, ModuleManager (Java 8)
+clickgui/                  version independent ClickGUI layout/animation/theme (Java 8)
+modules/                   module slots for the five categories + demo modules (Java 8)
+version-adapter/
+  minecraft-1.8.9/         Minecraft189Adapter / Mappings / Hooks / Input / Renderer / ClickGUI
+  minecraft-1.21.11/       Minecraft12111Adapter / Mappings / Hooks / Input / Renderer / ClickGUI
+agent/                     AgentMain, AgentBootstrap, HandshakeManager, AgentLogger, instrumentation/*
+injector/                  ui/*, process/*, attach/*, logging/* (Java 21)
+tools/simulation/          simulated runtimes (stub classes, not real Minecraft) + run-sim.sh
+reports/                   build, compatibility, injection, test reports and known issues
+scripts/                   launchers and EXE packaging script
+```
+
+## Adding modules
+
+Extend `com.kindinject.client.module.Module`, implement `onEnable/onDisable`, override `onUpdate/onRender2D/onRender3D` as needed, and register it in the matching category's `create(...)` under `modules/`. Only integrate code you are allowed to use; never depend on other clients' private code or unlicensed binaries.
+
+## Tests
+
+```bash
+./gradlew test                                              # 33 unit / bytecode tests
+tools/simulation/run-sim.sh 1.21.11 <JDK21> <JDK21>         # end-to-end on a simulated runtime
+tools/simulation/run-sim.sh 1.8.9   <JDK8>  <JDK21>
+```
+
+Bytecode tests read the real client jars and official mappings from `../mc/` (override with `-Dkindinject.mc.dir=`) and are skipped when absent. Client jars are not distributed with the repository.
+
+## Safety and scope
+
+- Only operates on Minecraft processes started by the current user; attach refusals are reported, never worked around.
+- No hidden processes or agents, no anti-cheat bypass, privilege escalation, persistence or system-wide injection, no native DLL injection.
+- Session secrets such as `--accessToken` are redacted from the UI and logs.
+- Respect server rules and the Minecraft EULA.
+
+## Reports
+
+[Build](reports/build-report.md) · [Compatibility](reports/compatibility-report.md) · [Injection](reports/injection-report.md) · [Tests](reports/test-report.md) · [Known issues](reports/known-issues.md)

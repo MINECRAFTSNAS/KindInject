@@ -1,0 +1,7 @@
+<Configuration status="WARN">
+  <Appenders>
+    <Console name="C"><PatternLayout pattern="[%d{HH:mm:ss}] [%t/%level]: %msg%n"/></Console>
+    <File name="F" fileName="logs/latest.log" append="false"><PatternLayout pattern="[%d{HH:mm:ss}] [%t/%level]: %msg%n"/></File>
+  </Appenders>
+  <Loggers><Root level="info"><AppenderRef ref="C"/><AppenderRef ref="F"/></Root></Loggers>
+</Configuration>

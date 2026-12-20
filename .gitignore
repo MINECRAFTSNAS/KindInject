@@ -1,0 +1,15 @@
+.gradle/
+build/
+**/build/
+out/
+.idea/
+*.iml
+.vscode/
+logs/
+kindinject/
+*.log
+tools/simulation/**/out/
+tools/simulation/**/game/
+tools/simulation/**/versions/
+tools/simulation/**/lib/
+tools/simulation/**/game.out
