@@ -1,0 +1,80 @@
+package com.kindinject.client;
+
+import com.kindinject.client.event.Event;
+import com.kindinject.client.module.Module;
+import com.kindinject.client.module.ModuleManager;
+
+/** Client core: owns the EventBus and ModuleManager. One instance per game JVM. */
+public final class Client {
+
+    public static final String NAME = "KindInject";
+
+    private static volatile Client instance;
+
+    private final ClientContext context;
+    private final EventBus eventBus;
+    private final ModuleManager moduleManager;
+    private volatile boolean running;
+
+    private Client(ClientContext context) {
+        this.context = context;
+        final ClientLogger log = context.logger();
+        this.eventBus = new EventBus(new EventBus.ErrorHandler() {
+            public void onListenerError(Event event, Object listener, Throwable error) {
+                log.error("Listener " + listener.getClass().getName() + " failed on " + event.getClass().getSimpleName(), error);
+            }
+        });
+        this.moduleManager = new ModuleManager(eventBus);
+        this.moduleManager.addListener(new ModuleManager.Listener() {
+            public void onToggle(Module module, boolean enabled) {
+                log.info("Module " + module.getName() + " [" + module.getCategory().displayName() + "] " + (enabled ? "enabled" : "disabled"));
+            }
+            public void onError(Module module, String phase, Throwable error) {
+                log.error("Module " + module.getName() + " failed in " + phase, error);
+            }
+        });
+    }
+
+    /** Creates the singleton. @throws IllegalStateException when already created */
+    public static synchronized Client create(ClientContext context) {
+        if (instance != null) throw new IllegalStateException("Client already initialized");
+        Client c = new Client(context);
+        c.running = true;
+        instance = c;
+        return c;
+    }
+
+    public static Client get() { return instance; }
+
+    public ClientContext context() { return context; }
+    public EventBus eventBus() { return eventBus; }
+    public ModuleManager modules() { return moduleManager; }
+    public boolean isRunning() { return running; }
+
+    /** Stops event dispatch and disables modules. The agent itself stays loaded (JVM limitation). */
+    public synchronized void shutdown() {
+        if (!running) return;
+        running = false;
+        try {
+            moduleManager.save(context.configFile());
+        } catch (Exception e) {
+            context.logger().warn("Could not save module config: " + e);
+        }
+        moduleManager.shutdown();
+        eventBus.shutdown();
+        context.logger().info("Client core shut down.");
+    }
+
+    /**
+     * Drops a client whose initialization failed so a later attach can retry from scratch.
+     * Shuts it down first. Has no effect on the game beyond what shutdown() does.
+     */
+    public static synchronized void release() {
+        Client c = instance;
+        if (c != null) c.shutdown();
+        instance = null;
+    }
+
+    /** Test support only. */
+    static synchronized void resetForTests() { instance = null; }
+}

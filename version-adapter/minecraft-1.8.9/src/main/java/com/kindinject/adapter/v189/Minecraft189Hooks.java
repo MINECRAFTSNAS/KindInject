@@ -1,0 +1,59 @@
+package com.kindinject.adapter.v189;
+
+import com.kindinject.adapter.GameHook;
+import com.kindinject.adapter.InsertCallHook;
+import com.kindinject.adapter.MappingTable;
+import com.kindinject.bridge.HookBridge;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.InsnList;
+import org.objectweb.asm.tree.InsnNode;
+import org.objectweb.asm.tree.MethodInsnNode;
+import org.objectweb.asm.tree.MethodNode;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static com.kindinject.adapter.v189.Minecraft189Mappings.*;
+
+/** The four hooks used on 1.8.9. Each targets one exact runtime method (name + descriptor). */
+public final class Minecraft189Hooks implements Opcodes {
+    private Minecraft189Hooks() {}
+
+    public static List<GameHook> create(MappingTable m) {
+        List<GameHook> hooks = new ArrayList<GameHook>();
+        MappingTable.Entry tick = m.get(M_RUN_TICK);
+        hooks.add(new InsertCallHook("tick", tick.owner, tick.name, tick.desc, InsertCallHook.Point.HEAD,
+                InsertCallHook.bridgeCall("onTick", "()V")));
+
+        // Minecraft.dispatchKeypresses() is called once per LWJGL keyboard event inside runTick's
+        // "while (Keyboard.next())" loop, so the current event is readable from Keyboard statics.
+        MappingTable.Entry key = m.get(M_DISPATCH_KEYPRESSES);
+        hooks.add(new InsertCallHook("key", key.owner, key.name, key.desc, InsertCallHook.Point.HEAD,
+                new InsertCallHook.CallBuilder() {
+                    public InsnList build(MethodNode target) {
+                        InsnList l = new InsnList();
+                        l.add(new MethodInsnNode(INVOKESTATIC, "org/lwjgl/input/Keyboard", "getEventKeyState", "()Z", false));
+                        l.add(new MethodInsnNode(INVOKESTATIC, "org/lwjgl/input/Keyboard", "getEventKey", "()I", false));
+                        l.add(new MethodInsnNode(INVOKESTATIC, "java/lang/Integer", "valueOf", "(I)Ljava/lang/Integer;", false));
+                        l.add(new MethodInsnNode(INVOKESTATIC, HookBridge.INTERNAL_NAME, "onKey", "(ILjava/lang/Object;)V", false));
+                        return l;
+                    }
+                }));
+
+        MappingTable.Entry overlay = m.get(M_RENDER_OVERLAY);
+        hooks.add(new InsertCallHook("render2d", overlay.owner, overlay.name, overlay.desc, InsertCallHook.Point.TAIL,
+                new InsertCallHook.CallBuilder() {
+                    public InsnList build(MethodNode target) {
+                        InsnList l = new InsnList();
+                        l.add(new InsnNode(ACONST_NULL));
+                        l.add(new MethodInsnNode(INVOKESTATIC, HookBridge.INTERNAL_NAME, "onRender2D", "(Ljava/lang/Object;)V", false));
+                        return l;
+                    }
+                }));
+
+        MappingTable.Entry world = m.get(M_RENDER_WORLD_PASS);
+        hooks.add(new InsertCallHook("render3d", world.owner, world.name, world.desc, InsertCallHook.Point.TAIL,
+                InsertCallHook.bridgeCall("onRender3D", "()V")));
+        return hooks;
+    }
+}

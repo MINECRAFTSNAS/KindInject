@@ -5,8 +5,9 @@ out/
 .idea/
 *.iml
 .vscode/
-logs/
-kindinject/
+/logs/
+**/build/libs/logs/
+/kindinject/
 *.log
 tools/simulation/**/out/
 tools/simulation/**/game/

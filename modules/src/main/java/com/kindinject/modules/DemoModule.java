@@ -1,0 +1,46 @@
+package com.kindinject.modules;
+
+import com.kindinject.client.ClientLogger;
+import com.kindinject.client.module.Category;
+import com.kindinject.client.module.Module;
+import com.kindinject.client.settings.BooleanSetting;
+
+import java.util.concurrent.atomic.AtomicInteger;
+
+/**
+ * Placeholder module with no effect on the game. Toggling it only writes to the client log and
+ * counts state changes, which verifies the ModuleManager lifecycle end to end.
+ */
+public class DemoModule extends Module {
+    private static final AtomicInteger TOGGLES = new AtomicInteger();
+    private final ClientLogger log;
+    private int updates;
+
+    public DemoModule(Category category, ClientLogger log) {
+        super("Demo Module", "No-op module that proves the " + category.displayName() + " slot works", category);
+        this.log = log;
+        addSetting(new BooleanSetting("Example Setting", false));
+    }
+
+    public static int toggleCount() { return TOGGLES.get(); }
+
+    public int updates() { return updates; }
+
+    @Override
+    public void onEnable() {
+        TOGGLES.incrementAndGet();
+        updates = 0;
+        log.info("Demo Module [" + getCategory().displayName() + "] onEnable (no game effect)");
+    }
+
+    @Override
+    public void onDisable() {
+        TOGGLES.incrementAndGet();
+        log.info("Demo Module [" + getCategory().displayName() + "] onDisable after " + updates + " ticks");
+    }
+
+    @Override
+    public void onUpdate() {
+        updates++;
+    }
+}

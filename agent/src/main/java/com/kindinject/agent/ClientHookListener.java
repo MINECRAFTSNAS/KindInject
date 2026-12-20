@@ -1,0 +1,112 @@
+package com.kindinject.agent;
+
+import com.kindinject.adapter.MinecraftAdapter;
+import com.kindinject.bridge.HookListener;
+import com.kindinject.clickgui.ClickGUIManager;
+import com.kindinject.clickgui.GuiRenderer;
+import com.kindinject.client.Client;
+import com.kindinject.client.event.KeyEvent;
+import com.kindinject.client.event.Render2DEvent;
+import com.kindinject.client.event.Render3DEvent;
+import com.kindinject.client.event.TickEvent;
+import com.kindinject.client.event.WorldEvent;
+import com.kindinject.client.event.PlayerEvent;
+
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.atomic.AtomicReference;
+
+/**
+ * Receives the calls the ASM hooks make from inside Minecraft and turns them into client events
+ * and ClickGUI actions. Every method here runs on the game's own thread (client/render thread).
+ */
+public final class ClientHookListener implements HookListener {
+
+    private final Client client;
+    private final MinecraftAdapter adapter;
+    private final ClickGUIManager gui;
+    private final AgentLogger log;
+    private final CountDownLatch firstTick = new CountDownLatch(1);
+    private final AtomicReference<Throwable> firstTickError = new AtomicReference<Throwable>();
+    private volatile String gameThread;
+    private long ticks;
+    private Object lastWorld, lastPlayer;
+
+    public ClientHookListener(Client client, MinecraftAdapter adapter, ClickGUIManager gui, AgentLogger log) {
+        this.client = client;
+        this.adapter = adapter;
+        this.gui = gui;
+        this.log = log;
+    }
+
+    public CountDownLatch firstTickLatch() { return firstTick; }
+    public Throwable firstTickError() { return firstTickError.get(); }
+    public String gameThreadName() { return gameThread; }
+
+    public void onTick() {
+        if (firstTick.getCount() > 0) {
+            gameThread = Thread.currentThread().getName();
+            try {
+                adapter.initializeOnGameThread(gui); // builds + registers the version specific screen
+            } catch (Throwable t) {
+                firstTickError.set(t);
+            } finally {
+                firstTick.countDown();
+            }
+        }
+        if (!client.isRunning()) return;
+        ticks++;
+        gui.processToggle(System.nanoTime());
+        Object world = adapter.world(), player = adapter.player();
+        if (world != lastWorld) { client.eventBus().post(new WorldEvent(lastWorld, world)); lastWorld = world; }
+        if (player != lastPlayer) { client.eventBus().post(new PlayerEvent(lastPlayer, player)); lastPlayer = player; }
+        client.eventBus().post(new TickEvent(ticks));
+    }
+
+    public void onKey(int action, Object event) {
+        if (!client.isRunning()) return;
+        int[] k = adapter.decodeKey(action, event);
+        if (k == null) return;
+        client.eventBus().post(new KeyEvent(k[0], k[1]));
+        // Only open from the world / no-screen state here. While the ClickGUI is open the screen's
+        // own key callback handles RIGHT SHIFT, so one physical press never toggles twice.
+        if (k[0] == adapter.rightShiftKeyCode() && k[1] == KeyEvent.PRESS && !adapter.isAnyScreenOpen()) {
+            gui.requestToggle();
+        }
+    }
+
+    public void onRender2D(Object graphics) {
+        if (!client.isRunning()) return;
+        GuiRenderer r = adapter.renderer(graphics);
+        client.eventBus().post(new Render2DEvent(graphics, r));
+    }
+
+    public void onRender3D() {
+        if (!client.isRunning()) return;
+        client.eventBus().post(new Render3DEvent());
+    }
+
+    public void screenRender(Object screen, Object graphics, int mouseX, int mouseY, float partialTicks) {
+        GuiRenderer r = adapter.renderer(graphics);
+        gui.gui().render(r, mouseX, mouseY, System.nanoTime());
+    }
+
+    public boolean screenMouseClicked(Object screen, double x, double y, int button) { return gui.gui().mouseClicked(x, y, button); }
+
+    public boolean screenMouseReleased(Object screen, double x, double y, int button) { return gui.gui().mouseReleased(x, y, button); }
+
+    public boolean screenMouseDragged(Object screen, double x, double y, int button) { return gui.gui().mouseDragged(x, y, button); }
+
+    public boolean screenKey(Object screen, int keyCode, char typedChar) {
+        if (keyCode == adapter.rightShiftKeyCode()) {
+            gui.requestToggle(); // closes on the next tick through the same debounced path
+            return true;
+        }
+        return false; // ESC and others: vanilla handling (ESC closes the screen)
+    }
+
+    public void screenClosed(Object screen) { gui.gui().onClose(); }
+
+    public void onHookError(String hook, Throwable error, boolean disabled) {
+        log.error("Hook '" + hook + "' threw" + (disabled ? " repeatedly and was disabled" : "") + " (game continues)", error);
+    }
+}

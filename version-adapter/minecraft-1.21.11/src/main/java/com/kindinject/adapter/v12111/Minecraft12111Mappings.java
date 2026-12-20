@@ -1,0 +1,94 @@
+package com.kindinject.adapter.v12111;
+
+import com.kindinject.adapter.MappingTable;
+
+/**
+ * Mojang (official) names -> obfuscated runtime names of the vanilla 1.21.11 client jar.
+ * Taken from Mojang's client_mappings.txt for 1.21.11 and cross-checked in tests; verified again
+ * against the live game before any hook is installed. Fabric (intermediary) and NeoForge/Forge
+ * (Mojang names at runtime) use different runtime names and are rejected by detection.
+ */
+public final class Minecraft12111Mappings {
+    private Minecraft12111Mappings() {}
+
+    public static final String MINECRAFT = "net/minecraft/client/Minecraft";
+    public static final String KEYBOARD = "net/minecraft/client/KeyboardHandler";
+    public static final String GUI = "net/minecraft/client/gui/Gui";
+    public static final String GAME_RENDERER = "net/minecraft/client/renderer/GameRenderer";
+    public static final String GUI_GRAPHICS = "net/minecraft/client/gui/GuiGraphics";
+    public static final String FONT = "net/minecraft/client/gui/Font";
+    public static final String SCREEN = "net/minecraft/client/gui/screens/Screen";
+    public static final String CONTAINER_HANDLER = "net/minecraft/client/gui/components/events/ContainerEventHandler";
+    public static final String COMPONENT = "net/minecraft/network/chat/Component";
+    public static final String KEY_EVENT = "net/minecraft/client/input/KeyEvent";
+    public static final String MOUSE_EVENT = "net/minecraft/client/input/MouseButtonEvent";
+    public static final String DELTA_TRACKER = "net/minecraft/client/DeltaTracker";
+
+    public static final String M_GET_INSTANCE = MINECRAFT + "#getInstance";
+    public static final String M_TICK = MINECRAFT + "#tick";
+    public static final String M_SET_SCREEN = MINECRAFT + "#setScreen";
+    public static final String F_SCREEN = MINECRAFT + "#screen";
+    public static final String F_PLAYER = MINECRAFT + "#player";
+    public static final String F_LEVEL = MINECRAFT + "#level";
+    public static final String F_FONT = MINECRAFT + "#font";
+    public static final String M_KEY_PRESS = KEYBOARD + "#keyPress";
+    public static final String M_GUI_RENDER = GUI + "#render";
+    public static final String M_RENDER_LEVEL = GAME_RENDERER + "#renderLevel";
+    public static final String M_FILL = GUI_GRAPHICS + "#fill";
+    public static final String M_DRAW_STRING = GUI_GRAPHICS + "#drawString";
+    public static final String M_GUI_WIDTH = GUI_GRAPHICS + "#guiWidth";
+    public static final String M_GUI_HEIGHT = GUI_GRAPHICS + "#guiHeight";
+    public static final String M_FONT_WIDTH = FONT + "#width";
+    public static final String F_LINE_HEIGHT = FONT + "#lineHeight";
+    public static final String M_LITERAL = COMPONENT + "#literal";
+    public static final String M_SCREEN_INIT = SCREEN + "#<init>";
+    public static final String M_SCREEN_RENDER = SCREEN + "#render";
+    public static final String M_SCREEN_BACKGROUND = SCREEN + "#renderBackground";
+    public static final String M_SCREEN_KEY = SCREEN + "#keyPressed";
+    public static final String M_SCREEN_REMOVED = SCREEN + "#removed";
+    public static final String M_SCREEN_PAUSE = SCREEN + "#isPauseScreen";
+    public static final String M_MOUSE_CLICKED = CONTAINER_HANDLER + "#mouseClicked";
+    public static final String M_MOUSE_RELEASED = CONTAINER_HANDLER + "#mouseReleased";
+    public static final String M_MOUSE_DRAGGED = CONTAINER_HANDLER + "#mouseDragged";
+    public static final String M_KEY_KEY = KEY_EVENT + "#key";
+    public static final String M_MOUSE_X = MOUSE_EVENT + "#x";
+    public static final String M_MOUSE_Y = MOUSE_EVENT + "#y";
+    public static final String M_MOUSE_BUTTON = MOUSE_EVENT + "#button";
+
+    public static MappingTable create() {
+        return new MappingTable("official-obf-1.21.11 (Mojang client_mappings)")
+                .cls(MINECRAFT, "gfj").cls(KEYBOARD, "gfi").cls(GUI, "giq").cls(GAME_RENDERER, "hob")
+                .cls(GUI_GRAPHICS, "gir").cls(FONT, "gio").cls(SCREEN, "gsb").cls(CONTAINER_HANDLER, "gml")
+                .cls(COMPONENT, "yh").cls(KEY_EVENT, "gzb").cls(MOUSE_EVENT, "gzc").cls(DELTA_TRACKER, "gez")
+                .staticMethod(M_GET_INSTANCE, "gfj", "V", "()Lgfj;")
+                .method(M_TICK, "gfj", "x", "()V")
+                .method(M_SET_SCREEN, "gfj", "a", "(Lgsb;)V")
+                .field(F_SCREEN, "gfj", "x", "Lgsb;")
+                .field(F_PLAYER, "gfj", "s", "Lhnh;")
+                .field(F_LEVEL, "gfj", "r", "Lhif;")
+                .field(F_FONT, "gfj", "g", "Lgio;")
+                .method(M_KEY_PRESS, "gfi", "a", "(JILgzb;)V")
+                .method(M_GUI_RENDER, "giq", "a", "(Lgir;Lgez;)V")
+                .method(M_RENDER_LEVEL, "hob", "b", "(Lgez;)V")
+                .method(M_FILL, "gir", "a", "(IIIII)V")
+                .method(M_DRAW_STRING, "gir", "a", "(Lgio;Ljava/lang/String;IIIZ)V")
+                .method(M_GUI_WIDTH, "gir", "a", "()I")
+                .method(M_GUI_HEIGHT, "gir", "b", "()I")
+                .method(M_FONT_WIDTH, "gio", "b", "(Ljava/lang/String;)I")
+                .field(F_LINE_HEIGHT, "gio", "b", "I")
+                .staticMethod(M_LITERAL, "yh", "b", "(Ljava/lang/String;)Lyw;")
+                .method(M_SCREEN_INIT, "gsb", "<init>", "(Lyh;)V")
+                .method(M_SCREEN_RENDER, "gsb", "a", "(Lgir;IIF)V")
+                .method(M_SCREEN_BACKGROUND, "gsb", "b", "(Lgir;IIF)V")
+                .method(M_SCREEN_KEY, "gsb", "a", "(Lgzb;)Z")
+                .method(M_SCREEN_REMOVED, "gsb", "aZ_", "()V")
+                .method(M_SCREEN_PAUSE, "gsb", "ba_", "()Z")
+                .method(M_MOUSE_CLICKED, "gml", "a", "(Lgzc;Z)Z")
+                .method(M_MOUSE_RELEASED, "gml", "b", "(Lgzc;)Z")
+                .method(M_MOUSE_DRAGGED, "gml", "a", "(Lgzc;DD)Z")
+                .method(M_KEY_KEY, "gzb", "t", "()I")
+                .method(M_MOUSE_X, "gzc", "u", "()D")
+                .method(M_MOUSE_Y, "gzc", "v", "()D")
+                .method(M_MOUSE_BUTTON, "gzc", "t", "()I");
+    }
+}

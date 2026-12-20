@@ -1,0 +1,58 @@
+package com.kindinject.adapter.v12111;
+
+import com.kindinject.adapter.GameHook;
+import com.kindinject.adapter.InsertCallHook;
+import com.kindinject.adapter.MappingTable;
+import com.kindinject.bridge.HookBridge;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.InsnList;
+import org.objectweb.asm.tree.MethodInsnNode;
+import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.VarInsnNode;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static com.kindinject.adapter.v12111.Minecraft12111Mappings.*;
+
+/** Hooks for 1.21.11: client tick, GLFW key callback, HUD render (GuiGraphics), level render. */
+public final class Minecraft12111Hooks implements Opcodes {
+    private Minecraft12111Hooks() {}
+
+    public static List<GameHook> create(MappingTable m) {
+        List<GameHook> hooks = new ArrayList<GameHook>();
+        MappingTable.Entry tick = m.get(M_TICK);
+        hooks.add(new InsertCallHook("tick", tick.owner, tick.name, tick.desc, InsertCallHook.Point.HEAD,
+                InsertCallHook.bridgeCall("onTick", "()V")));
+
+        // private void keyPress(long window, int action, KeyEvent event): locals 1-2 window, 3 action, 4 event
+        MappingTable.Entry key = m.get(M_KEY_PRESS);
+        hooks.add(new InsertCallHook("key", key.owner, key.name, key.desc, InsertCallHook.Point.HEAD,
+                new InsertCallHook.CallBuilder() {
+                    public InsnList build(MethodNode target) {
+                        InsnList l = new InsnList();
+                        l.add(new VarInsnNode(ILOAD, 3));
+                        l.add(new VarInsnNode(ALOAD, 4));
+                        l.add(new MethodInsnNode(INVOKESTATIC, HookBridge.INTERNAL_NAME, "onKey", "(ILjava/lang/Object;)V", false));
+                        return l;
+                    }
+                }));
+
+        // Gui.render(GuiGraphics, DeltaTracker) at TAIL: HUD has been drawn, graphics is local 1
+        MappingTable.Entry gui = m.get(M_GUI_RENDER);
+        hooks.add(new InsertCallHook("render2d", gui.owner, gui.name, gui.desc, InsertCallHook.Point.TAIL,
+                new InsertCallHook.CallBuilder() {
+                    public InsnList build(MethodNode target) {
+                        InsnList l = new InsnList();
+                        l.add(new VarInsnNode(ALOAD, 1));
+                        l.add(new MethodInsnNode(INVOKESTATIC, HookBridge.INTERNAL_NAME, "onRender2D", "(Ljava/lang/Object;)V", false));
+                        return l;
+                    }
+                }));
+
+        MappingTable.Entry level = m.get(M_RENDER_LEVEL);
+        hooks.add(new InsertCallHook("render3d", level.owner, level.name, level.desc, InsertCallHook.Point.TAIL,
+                InsertCallHook.bridgeCall("onRender3D", "()V")));
+        return hooks;
+    }
+}
