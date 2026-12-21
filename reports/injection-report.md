@@ -62,3 +62,10 @@
 5. 官方启动器自带 Java 运行时下的 Attach 行为。
 
 建议测试清单：启动原版 → `--list` 确认识别 → Inject → 标题界面与进入世界后分别按右 Shift → 切换五个分类 → 点击 Demo Module → 拖动窗口 → 改变窗口大小/GUI 缩放 → 检查 `.minecraft/logs/latest.log`。
+
+## Real-game test 1 (2026-12-21, user, Windows)
+
+- Target: vanilla Minecraft 1.8.9, Java 1.8.0_513 (Oracle HotSpot), injector on JDK 21.
+- Result: FAILED at "Loading agent" with `AgentLoadException: 0`, although the agent's own "Agent loaded" stage arrived OK right after.
+- Cause: on Windows, the JDK 21 attach client reports a Java 8 target's success reply as the bare message `0` (Linux/macOS report `Failed to load agent library: 0`). Only the second form was recognised.
+- Fix (0.1.1): both forms are treated as the legacy success reply; the agent handshake still decides the result. Unit tests added (LegacyReplyTest).

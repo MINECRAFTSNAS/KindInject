@@ -21,8 +21,18 @@ public final class AttachManager {
     public boolean legacyReply() { return legacyReply; }
 
     static boolean isLegacySuccess(AgentLoadException e) {
-        String m = e.getMessage();
-        return m != null && m.trim().matches("Failed to load agent library: 0");
+        return isLegacySuccessMessage(e.getMessage());
+    }
+
+    /**
+     * A JDK 8 target answers a successful load with the bare return code "0"; JDK 9+ clients
+     * expect a different reply and throw. Depending on the client platform the message is
+     * "0" (Windows) or "Failed to load agent library: 0" (Linux/macOS).
+     */
+    static boolean isLegacySuccessMessage(String m) {
+        if (m == null) return false;
+        String t = m.trim();
+        return t.equals("0") || t.matches("Failed to load agent library:\\s*0");
     }
 
     public static String attachApiProblem() {

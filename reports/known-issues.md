@@ -13,3 +13,5 @@
 | 9 | 游戏仍在启动时注入，Agent 最多等待 60 秒（主类加载）+ 20 秒（首个 tick） | 超时则报告失败阶段 | 可在进入标题界面后注入 |
 | 10 | Windows 上读取完整命令行依赖 PowerShell `Get-CimInstance` | 被策略禁用时只用 JVM 自报的命令行 | 有回退 |
 | 11 | 1.8.9 版本确认依赖客户端 JAR 路径含 `1.8.9`，否则采用启动参数 `--version` | 改名的版本目录需要参数一致 | 结构校验（32 项映射）仍会把关 |
+
+- Fixed in 0.1.1: false "Target JVM refused to load the agent: 0" on Windows when injecting a Java 8 (1.8.9) game. The agent stays loaded in a game where this happened; restart the game before injecting again for a clean run.
