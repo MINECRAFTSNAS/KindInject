@@ -6,6 +6,8 @@ KindInject is a Minecraft Java Edition runtime client framework that is **indepe
 
 > This phase contains the injection framework, client core, ClickGUI and injection verification. The Combat / Movement / Player / Render / Other categories only hold **demo modules with no gameplay effect**; real features are left for future, properly licensed modules.
 
+![ClickGUI 1.21.11](docs/screenshots/1.21.11-03-settings-panel.png)
+
 ## Features
 
 | Part | What it does |
@@ -16,7 +18,7 @@ KindInject is a Minecraft Java Edition runtime client framework that is **indepe
 | Version adapters | Separate implementations for 1.8.9 (Notch names / MCP stable_22, LWJGL 2, GuiScreen) and 1.21.11 (Mojang official mappings, GLFW, Screen / GuiGraphics); every mapping is checked against the live classes before hooking |
 | ASM | HookRegistry rejects duplicates; exact class + method name + descriptor match; only the game class loader's targets are touched; original bytes kept (`kindinject/dumps/`); idempotent; on failure the class stays unmodified and the failure is reported |
 | Client core | EventBus (Tick / Render2D / Render3D / Key / World / Player / Input events, all from real hooks), Module / Category / Settings, ModuleManager (registration, lookup, toggling, lifecycle, config save/load, event subscription) |
-| ClickGUI | RIGHT SHIFT toggle (debounced, never steals chat/inventory screens); five category tabs; rounded corners, shadow, hover, toggle animation, draggable window, resolution aware; does not pause the game or cover the whole screen (background blur disabled on 1.21.11) |
+| ClickGUI 0.2.0 | Dark purple translucent style: sidebar with five categories, category banner, module cards, Module Info / Client Information and a Config card; 8 setting controls (toggle, slider, integer/decimal input, dropdown, mode selector, color picker, keybind); frame-time animations for toggle, hover, category, open and close; RIGHT SHIFT (rebindable), layered ESC, right-click settings, mouse wheel, drag, resize, module hotkeys; JSON config (`kindinject/config/`, corrupt files recovered); toast notifications; GUI-scale aware. Verified in real 1.8.9 / 1.21.11, screenshots in [docs/screenshots](docs/screenshots) |
 | Logging | In-game records go through the game's own Log4j (reflectively) into `logs/latest.log` as `[Client] ...`; on failure it falls back to game stdout + `kindinject/logs/agent.log` and reports that to the injector |
 
 ## Support matrix
@@ -91,7 +93,7 @@ Extend `com.kindinject.client.module.Module`, implement `onEnable/onDisable`, ov
 ## Tests
 
 ```bash
-./gradlew test                                              # 33 unit / bytecode tests
+./gradlew test                                              # 45 unit / bytecode tests
 tools/simulation/run-sim.sh 1.21.11 <JDK21> <JDK21>         # end-to-end on a simulated runtime
 tools/simulation/run-sim.sh 1.8.9   <JDK8>  <JDK21>
 ```
@@ -107,4 +109,4 @@ Bytecode tests read the real client jars and official mappings from `../mc/` (ov
 
 ## Reports
 
-[Build](reports/build-report.md) · [Compatibility](reports/compatibility-report.md) · [Injection](reports/injection-report.md) · [Tests](reports/test-report.md) · [Known issues](reports/known-issues.md)
+[Build](reports/build-report.md) · [Compatibility](reports/compatibility-report.md) · [Injection](reports/injection-report.md) · [Tests](reports/test-report.md) · [ClickGUI](reports/clickgui-report.md) · [Known issues](reports/known-issues.md)

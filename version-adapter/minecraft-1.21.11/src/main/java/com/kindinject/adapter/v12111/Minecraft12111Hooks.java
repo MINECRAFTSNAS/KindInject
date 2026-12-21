@@ -38,17 +38,21 @@ public final class Minecraft12111Hooks implements Opcodes {
                     }
                 }));
 
-        // Gui.render(GuiGraphics, DeltaTracker) at TAIL: HUD has been drawn, graphics is local 1
+        // Gui.render(GuiGraphics, DeltaTracker): the HEAD hook keeps GuiGraphics (local 1), the TAIL
+        // hook draws after the HUD. The TAIL code cannot load local 1 itself: javac's stack map
+        // frames no longer contain it at the returns (VerifyError found in the real game).
         MappingTable.Entry gui = m.get(M_GUI_RENDER);
-        hooks.add(new InsertCallHook("render2d", gui.owner, gui.name, gui.desc, InsertCallHook.Point.TAIL,
+        hooks.add(new InsertCallHook("render2d.capture", gui.owner, gui.name, gui.desc, InsertCallHook.Point.HEAD,
                 new InsertCallHook.CallBuilder() {
                     public InsnList build(MethodNode target) {
                         InsnList l = new InsnList();
                         l.add(new VarInsnNode(ALOAD, 1));
-                        l.add(new MethodInsnNode(INVOKESTATIC, HookBridge.INTERNAL_NAME, "onRender2D", "(Ljava/lang/Object;)V", false));
+                        l.add(new MethodInsnNode(INVOKESTATIC, HookBridge.INTERNAL_NAME, "onRender2DBegin", "(Ljava/lang/Object;)V", false));
                         return l;
                     }
                 }));
+        hooks.add(new InsertCallHook("render2d", gui.owner, gui.name, gui.desc, InsertCallHook.Point.TAIL,
+                InsertCallHook.bridgeCall("onRender2DEnd", "()V")));
 
         MappingTable.Entry level = m.get(M_RENDER_LEVEL);
         hooks.add(new InsertCallHook("render3d", level.owner, level.name, level.desc, InsertCallHook.Point.TAIL,

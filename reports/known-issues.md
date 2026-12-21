@@ -2,7 +2,7 @@
 
 | # | 问题 | 影响 | 状态 |
 |---|---|---|---|
-| 1 | 未在真实 Minecraft 中执行注入（无图形环境、无游戏资源） | 渲染/输入细节可能需要调整 | 待在 Windows 实测（清单见 injection-report.md） |
+| 1 | 真实游戏测试在 Linux ARM64 + 软件 OpenGL 中完成，未在 Windows 实测 | 显卡驱动/DPI 相关细节可能不同 | 待 Windows 实测（clickgui-report.md） |
 | 2 | 未生成原生 `MinecraftInjector.exe` | 需用 `.bat` 或在 Windows 运行 `scripts/build-exe.ps1` | 已提供脚本，未实测 |
 | 3 | Injector 需要完整 JDK 21+（jdk.attach） | 只装 JRE 无法运行 | 启动时检测并提示；jpackage 版本可自带 |
 | 4 | 只支持原版；Fabric/Forge/NeoForge/Quilt/OptiFine/LaunchWrapper 被拒绝 | 第三方启动器/整合包不可用 | 需要分别适配 intermediary / SRG / Mojang 运行时名 |
@@ -14,4 +14,11 @@
 | 10 | Windows 上读取完整命令行依赖 PowerShell `Get-CimInstance` | 被策略禁用时只用 JVM 自报的命令行 | 有回退 |
 | 11 | 1.8.9 版本确认依赖客户端 JAR 路径含 `1.8.9`，否则采用启动参数 `--version` | 改名的版本目录需要参数一致 | 结构校验（32 项映射）仍会把关 |
 
+| 12 | 1.8.9 原版的成就/教程提示（如 “Press 'E'”）画在 ClickGUI 之上 | 遮挡右上角一小块 | 原版绘制顺序，暂不处理 |
+| 13 | 窗口很小或 GUI Scale 很大时，以可用最小尺寸为准，GUI 占据大部分画面 | 仅小窗口 | 侧栏自动变为图标模式 |
+| 14 | 背景未做模糊，只用半透明 + 描边 | 视觉 | 按要求降级，不引入 Shader |
+| 15 | 1.8.9 中下拉框、按键绑定、Load/Reset 未在真实游戏截图验证（1.21.11 已验证，代码共享） | 低 | 单元测试覆盖 |
+| 16 | `tools/simulation` 的 ESC 检查在淡出动画结束前读取，1.21.11 显示 screen 仍在 | 仅模拟脚本输出 | 关闭需 180ms 淡出，属预期 |
+
+- Fixed in 0.2.0: 1.21.11 注入 VerifyError（HUD Hook 在返回处读局部变量）；退出时保存配置 `NoClassDefFoundError`。
 - Fixed in 0.1.1: false "Target JVM refused to load the agent: 0" on Windows when injecting a Java 8 (1.8.9) game. The agent stays loaded in a game where this happened; restart the game before injecting again for a clean run.

@@ -69,3 +69,7 @@
 - Result: FAILED at "Loading agent" with `AgentLoadException: 0`, although the agent's own "Agent loaded" stage arrived OK right after.
 - Cause: on Windows, the JDK 21 attach client reports a Java 8 target's success reply as the bare message `0` (Linux/macOS report `Failed to load agent library: 0`). Only the second form was recognised.
 - Fix (0.1.1): both forms are treated as the legacy success reply; the agent handshake still decides the result. Unit tests added (LegacyReplyTest).
+
+## Real-game test 2 (sandbox, 2026-12-21, ClickGUI 0.2.0)
+
+真实原版客户端，Linux ARM64 + Xvfb：1.21.11（Java 21.0.13）与 1.8.9（Java 1.8.0_514）均 **INJECTION SUCCESS**，全部阶段 OK，Hook 在 `Render thread` / `Client thread` 触发。1.8.9 的 Java 8 回复按 0.1.1 修复识别为成功。0.1.0 在 1.21.11 上的 render2d VerifyError 已修复。详见 [clickgui-report.md](clickgui-report.md)。

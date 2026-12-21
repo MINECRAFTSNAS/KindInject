@@ -89,6 +89,8 @@ public final class Minecraft189Adapter implements MinecraftAdapter {
 
     public int[] decodeKey(int action, Object event) { return Minecraft189Input.decode(action, event); }
 
+    public int toPortableKey(int nativeKey) { return Minecraft189Input.toPortable(nativeKey); }
+
     public String describeEnvironment() {
         return "Minecraft 1.8.9 vanilla, " + mappings.namespace() + ", class loader " + ctx.gameClassLoader().getClass().getName();
     }

@@ -7,6 +7,7 @@ public class axu extends avp {
   protected void a(int x, int y, int b, long t) {}
   protected void a(char c, int key) { if (key == 1) ave.A().a((axu) null); }
   public void m() {}
+  public void k() throws java.io.IOException {}
   public boolean d() { return true; }
   public void typeKey(char c, int key) { a(c, key); }
   public void click(int x, int y, int b) { a(x, y, b); } }

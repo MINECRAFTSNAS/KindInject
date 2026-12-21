@@ -83,6 +83,15 @@ class Minecraft189BytecodeTest implements Opcodes {
             byte[] out = h.transform(original);
             assertNotNull(out, h.id());
             TestJars.verify(out);
+            // the JVM's own verifier (stack map frames), with every hook of the class applied
+            byte[] all = original;
+            for (GameHook other : hooks) {
+                if (!other.getTargetClass().equals(h.getTargetClass())) continue;
+                byte[] o = other.transform(all);
+                if (o != null) all = o;
+            }
+            Throwable inconclusive = TestJars.jvmVerify(jar, "1.8.9", h.getTargetClass(), all);
+            if (inconclusive != null) System.out.println("JVM verification of " + h.id() + " inconclusive: " + inconclusive);
             assertNull(h.transform(out), "idempotent " + h.id());
             // untouched methods stay byte-identical in instruction count
             ClassNode a = TestJars.node(original), b = TestJars.node(out);
@@ -121,6 +130,6 @@ class Minecraft189BytecodeTest implements Opcodes {
             assertNotNull(overridden, "GuiScreen has no " + m.name + m.desc);
             assertEquals(0, overridden.access & (ACC_FINAL | ACC_STATIC | ACC_PRIVATE), m.name + m.desc);
         }
-        assertEquals(8, g.methods.size());
+        assertEquals(9, g.methods.size());
     }
 }

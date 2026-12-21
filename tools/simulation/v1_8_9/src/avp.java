@@ -1,1 +1,1 @@
-public class avp { public static int fills; public static void a(int a, int b, int c, int d, int e) { fills++; } }
+public class avp { public static int fills; public avp() {} protected void a(int a, int b, int c, int d, int e, int f) { fills++; } public static void a(int a, int b, int c, int d, int e) { fills++; } }

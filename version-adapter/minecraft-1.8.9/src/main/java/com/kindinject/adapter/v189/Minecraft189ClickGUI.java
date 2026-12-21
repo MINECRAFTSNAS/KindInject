@@ -81,6 +81,24 @@ public final class Minecraft189ClickGUI implements ClickGUIManager.ScreenHost, O
         mv.visitInsn(RETURN);
         mv.visitMaxs(0, 0); mv.visitEnd();
 
+        // handleMouseInput(): vanilla first (clicks, drags), then the wheel delta of this LWJGL event.
+        // The 1.8.9 GuiScreen has no wheel callback; 120 units = one notch.
+        e = m.get(M_SCREEN_MOUSE_INPUT);
+        mv = cw.visitMethod(ACC_PUBLIC, e.name, e.desc, null, new String[] { "java/io/IOException" });
+        mv.visitCode();
+        mv.visitVarInsn(ALOAD, 0);
+        mv.visitMethodInsn(INVOKESPECIAL, sup, e.name, e.desc, false);
+        mv.visitVarInsn(ALOAD, 0);
+        mv.visitLdcInsn(-1.0); mv.visitLdcInsn(-1.0);
+        mv.visitMethodInsn(INVOKESTATIC, "org/lwjgl/input/Mouse", "getEventDWheel", "()I", false);
+        mv.visitInsn(I2D);
+        mv.visitLdcInsn(120.0);
+        mv.visitInsn(DDIV);
+        mv.visitMethodInsn(INVOKESTATIC, b, "screenScroll", "(Ljava/lang/Object;DDD)Z", false);
+        mv.visitInsn(POP);
+        mv.visitInsn(RETURN);
+        mv.visitMaxs(0, 0); mv.visitEnd();
+
         e = m.get(M_SCREEN_CLOSED);
         mv = cw.visitMethod(ACC_PUBLIC, e.name, e.desc, null, null);
         mv.visitCode();

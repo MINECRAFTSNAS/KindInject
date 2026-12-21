@@ -67,10 +67,11 @@ public final class ClientHookListener implements HookListener {
         int[] k = adapter.decodeKey(action, event);
         if (k == null) return;
         client.eventBus().post(new KeyEvent(k[0], k[1]));
-        // Only open from the world / no-screen state here. While the ClickGUI is open the screen's
-        // own key callback handles RIGHT SHIFT, so one physical press never toggles twice.
-        if (k[0] == adapter.rightShiftKeyCode() && k[1] == KeyEvent.PRESS && !adapter.isAnyScreenOpen()) {
-            gui.requestToggle();
+        // World keys only (no screen open): the GUI key opens the ClickGUI, module keybinds toggle
+        // modules. While the ClickGUI is open its own key callback handles keys, so one physical
+        // press never acts twice.
+        if (k[1] == KeyEvent.PRESS && !adapter.isAnyScreenOpen()) {
+            gui.onWorldKey(adapter.toPortableKey(k[0]));
         }
     }
 
@@ -78,6 +79,7 @@ public final class ClientHookListener implements HookListener {
         if (!client.isRunning()) return;
         GuiRenderer r = adapter.renderer(graphics);
         client.eventBus().post(new Render2DEvent(graphics, r));
+        gui.renderHud(r, System.nanoTime());
     }
 
     public void onRender3D() {
@@ -97,14 +99,21 @@ public final class ClientHookListener implements HookListener {
     public boolean screenMouseDragged(Object screen, double x, double y, int button) { return gui.gui().mouseDragged(x, y, button); }
 
     public boolean screenKey(Object screen, int keyCode, char typedChar) {
-        if (keyCode == adapter.rightShiftKeyCode()) {
-            gui.requestToggle(); // closes on the next tick through the same debounced path
-            return true;
-        }
-        return false; // ESC and others: vanilla handling (ESC closes the screen)
+        boolean consumed = gui.gui().keyPressed(adapter.toPortableKey(keyCode));
+        // 1.8.9 delivers the character together with the key; 1.21.11 passes 0 and uses screenChar
+        if (typedChar >= 32 && typedChar != 127) consumed |= gui.gui().charTyped(typedChar);
+        return consumed;
     }
 
-    public void screenClosed(Object screen) { gui.gui().onClose(); }
+    public boolean screenScrolled(Object screen, double x, double y, double amount) {
+        return gui.gui().mouseScrolled(x, y, amount);
+    }
+
+    public boolean screenChar(Object screen, int codepoint) {
+        return codepoint >= 32 && codepoint < 0xFFFF && gui.gui().charTyped((char) codepoint);
+    }
+
+    public void screenClosed(Object screen) { gui.onScreenClosed(); }
 
     public void onHookError(String hook, Throwable error, boolean disabled) {
         log.error("Hook '" + hook + "' threw" + (disabled ? " repeatedly and was disabled" : "") + " (game continues)", error);

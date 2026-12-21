@@ -17,10 +17,16 @@ public class DemoModule extends Module {
     private int updates;
 
     public DemoModule(Category category, ClientLogger log) {
-        super("Demo Module", "No-op module that proves the " + category.displayName() + " slot works", category);
+        super("Demo Module", "Placeholder that shows the " + category.displayName() + " slot works", category);
         this.log = log;
         addSetting(new BooleanSetting("Example Setting", false));
     }
+
+    @Override
+    public boolean isDemo() { return true; }
+
+    @Override
+    public String iconId() { return "demo"; }
 
     public static int toggleCount() { return TOGGLES.get(); }
 

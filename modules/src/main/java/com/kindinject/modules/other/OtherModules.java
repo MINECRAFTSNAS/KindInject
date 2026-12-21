@@ -18,6 +18,7 @@ public final class OtherModules {
     public static List<Module> create(ClientLogger log) {
         List<Module> list = new ArrayList<Module>();
         list.add(new DemoModule(Category.OTHER, log));
+        list.add(new SettingsShowcaseModule(log));
         return list;
     }
 }

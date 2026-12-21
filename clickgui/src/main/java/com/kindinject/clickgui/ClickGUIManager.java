@@ -1,5 +1,7 @@
 package com.kindinject.clickgui;
 
+import com.kindinject.client.config.ConfigManager;
+import com.kindinject.client.input.Keys;
 import com.kindinject.client.module.Module;
 import com.kindinject.client.module.ModuleManager;
 import com.kindinject.client.settings.Setting;
@@ -7,9 +9,11 @@ import com.kindinject.client.settings.Setting;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Owns the ClickGUI instance and its open state. Toggle requests coming from the key hook are
- * queued and applied on the next game tick so the screen is never swapped in the middle of input
- * dispatch. A short debounce protects against key repeat / double events.
+ * Owns the ClickGUI, its toasts and its open state, and connects it to the existing
+ * {@link ModuleManager} and {@link ConfigManager}. Open / close requests from key hooks are queued
+ * and applied on the next game tick, so a screen is never swapped in the middle of input dispatch
+ * or rendering; a short debounce protects against key repeat and double events. Closing plays the
+ * fade-out first and removes the screen on the first tick after it finished.
  */
 public final class ClickGUIManager {
 
@@ -22,32 +26,62 @@ public final class ClickGUIManager {
     }
 
     public static final long DEBOUNCE_NANOS = 200_000_000L;
+    public static final String CLIENT_VERSION = "0.2.0";
 
     private final ModuleManager modules;
+    private final Toasts toasts;
     private final ClickGUI gui;
     private final AtomicBoolean toggleRequested = new AtomicBoolean();
     private volatile ScreenHost host;
     private volatile boolean registered;
+    private volatile ConfigManager config;
+    private volatile int guiKey = Keys.RIGHT_SHIFT;
+    private volatile String injectionStatus = "Injected";
     private long lastToggle;
+    private boolean announcedOpen;
 
     public ClickGUIManager(ModuleManager modules, Theme theme, String versionLabel) {
         this.modules = modules;
-        this.gui = new ClickGUI(modules, theme, versionLabel, new ClickGUI.Actions() {
+        this.toasts = new Toasts(theme);
+        this.gui = new ClickGUI(modules, theme, versionLabel, new ClickGUI.Services() {
             public void toggle(Module m) {
                 ClickGUIManager.this.modules.toggle(m);
-                gui().showToast(m.getName() + " (" + m.getCategory().displayName() + ") " + (m.isEnabled() ? "ON" : "OFF"), System.nanoTime());
             }
-            public void settingChanged(Module m, Setting<?> s) {
-                gui().showToast(m.getName() + ": " + s.name() + " = " + s.serialize(), System.nanoTime());
-            }
-            public void close() {
-                ScreenHost h = host;
-                if (h != null && h.isOpen()) h.close();
-            }
-        });
+
+            public void settingChanged(Module m, Setting<?> s) { /* value already on the module's Setting */ }
+
+            public void requestClose() { ClickGUIManager.this.requestClose(); }
+
+            public ConfigManager.Result saveConfig() { ConfigManager c = config; return c == null ? null : c.save(); }
+
+            public ConfigManager.Result loadConfig() { ConfigManager c = config; return c == null ? null : c.load(); }
+
+            public ConfigManager.Result resetConfig() { ConfigManager c = config; return c == null ? null : c.reset(); }
+
+            public int guiKey() { return guiKey; }
+
+            public void setGuiKey(int key) { if (Keys.bindable(key)) guiKey = key; }
+
+            public void toast(Toasts.Kind kind, String title, String message) { toasts.post(kind, title, message); }
+
+            public String clientVersion() { return CLIENT_VERSION; }
+
+            public String injectionStatus() { return injectionStatus; }
+        }, toasts);
     }
 
     public ClickGUI gui() { return gui; }
+    public Toasts toasts() { return toasts; }
+    public int guiKey() { return guiKey; }
+    public void setGuiKey(int key) { if (Keys.bindable(key)) guiKey = key; }
+    public void setInjectionStatus(String status) { injectionStatus = status; }
+
+    /** Connects Save / Load / Reset and registers the GUI's own config section. */
+    public void attachConfig(ConfigManager config) {
+        this.config = config;
+        config.addSection(gui.configSection());
+        config.snapshot(); // loads every class a save needs (the shutdown hook saves at JVM exit)
+    }
 
     /** Registers the version specific screen host. After this the GUI is usable. */
     public void register(ScreenHost host) {
@@ -57,29 +91,74 @@ public final class ClickGUIManager {
 
     public boolean isRegistered() { return registered; }
 
-    /** Called from the key hook (any thread). */
+    /** Called from the key hook or the screen (any thread). */
     public void requestToggle() { toggleRequested.set(true); }
+
+    /** Close with the fade-out; the screen is removed by the next ticks. */
+    public void requestClose() {
+        ScreenHost h = host;
+        if (h != null && h.isOpen()) gui.beginClose(System.nanoTime());
+    }
 
     /** Called on the game thread every tick. @return true when the GUI was opened or closed */
     public boolean processToggle(long nowNanos) {
-        if (!toggleRequested.getAndSet(false)) return false;
         ScreenHost h = host;
-        if (h == null) return false;
-        if (lastToggle != 0 && nowNanos - lastToggle < DEBOUNCE_NANOS) return false;
-        if (h.isOpen()) {
-            h.close();
-        } else if (h.canOpen()) {
-            gui.onOpen();
-            h.open();
-        } else {
-            return false;
+        if (h == null) { toggleRequested.set(false); return false; }
+        boolean changed = false;
+        if (toggleRequested.getAndSet(false)) {
+            if (lastToggle == 0 || nowNanos - lastToggle >= DEBOUNCE_NANOS) {
+                if (h.isOpen()) {
+                    gui.beginClose(nowNanos);
+                    lastToggle = nowNanos;
+                    changed = true;
+                } else if (h.canOpen()) {
+                    gui.onOpen(nowNanos);
+                    h.open();
+                    lastToggle = nowNanos;
+                    changed = true;
+                    if (!announcedOpen) {
+                        toasts.post(Toasts.Kind.SUCCESS, "CLIENT", "ClickGUI opened successfully.");
+                        announcedOpen = true;
+                    }
+                }
+            }
         }
-        lastToggle = nowNanos;
-        return true;
+        if (h.isOpen() && gui.closeFinished(nowNanos)) {
+            h.close();
+            changed = true;
+        }
+        return changed;
+    }
+
+    /** The screen was removed (by the GUI's close or by the game, e.g. death screen). */
+    public void onScreenClosed() {
+        gui.onClose();
+        announcedOpen = false;
+        toasts.post(Toasts.Kind.INFO, "CLIENT", "ClickGUI closed.");
     }
 
     public boolean isOpen() {
         ScreenHost h = host;
         return h != null && h.isOpen();
+    }
+
+    /** HUD pass (GUI closed): draws pending toasts. */
+    public void renderHud(GuiRenderer r, long now) {
+        if (toasts.isEmpty() || isOpen()) return;
+        Canvas c = new Canvas().bind(r);
+        r.begin();
+        try { toasts.render(c, now); } finally { r.end(); }
+    }
+
+    /** Key pressed in the world (no screen open). Toggles the GUI or a module bound to the key. */
+    public void onWorldKey(int portableKey) {
+        if (portableKey == guiKey) { requestToggle(); return; }
+        if (portableKey < 0) return;
+        for (Module m : modules.all()) {
+            if (m.getKeyBind() == portableKey) {
+                modules.toggle(m);
+                toasts.post(Toasts.Kind.INFO, m.getName(), m.isEnabled() ? "Enabled" : "Disabled");
+            }
+        }
     }
 }

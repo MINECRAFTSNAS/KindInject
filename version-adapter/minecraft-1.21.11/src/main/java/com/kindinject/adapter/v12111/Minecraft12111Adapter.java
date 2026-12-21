@@ -84,6 +84,9 @@ public final class Minecraft12111Adapter implements MinecraftAdapter {
 
     public int[] decodeKey(int action, Object event) { return input.decode(action, event); }
 
+    /** 1.21.11 already uses GLFW codes, which are the portable codes. */
+    public int toPortableKey(int nativeKey) { return nativeKey; }
+
     public String describeEnvironment() {
         return "Minecraft 1.21.11 vanilla, " + mappings.namespace() + ", class loader " + ctx.gameClassLoader().getClass().getName();
     }

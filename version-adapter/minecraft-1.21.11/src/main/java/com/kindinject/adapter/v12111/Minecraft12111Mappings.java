@@ -23,6 +23,8 @@ public final class Minecraft12111Mappings {
     public static final String KEY_EVENT = "net/minecraft/client/input/KeyEvent";
     public static final String MOUSE_EVENT = "net/minecraft/client/input/MouseButtonEvent";
     public static final String DELTA_TRACKER = "net/minecraft/client/DeltaTracker";
+    public static final String CHAR_EVENT = "net/minecraft/client/input/CharacterEvent";
+    public static final String WINDOW = "com/mojang/blaze3d/platform/Window";
 
     public static final String M_GET_INSTANCE = MINECRAFT + "#getInstance";
     public static final String M_TICK = MINECRAFT + "#tick";
@@ -51,6 +53,14 @@ public final class Minecraft12111Mappings {
     public static final String M_MOUSE_RELEASED = CONTAINER_HANDLER + "#mouseReleased";
     public static final String M_MOUSE_DRAGGED = CONTAINER_HANDLER + "#mouseDragged";
     public static final String M_KEY_KEY = KEY_EVENT + "#key";
+    public static final String M_FILL_GRADIENT = GUI_GRAPHICS + "#fillGradient";
+    public static final String M_POSE = GUI_GRAPHICS + "#pose";
+    public static final String M_NEXT_STRATUM = GUI_GRAPHICS + "#nextStratum";
+    public static final String M_MOUSE_SCROLLED = CONTAINER_HANDLER + "#mouseScrolled";
+    public static final String M_CHAR_TYPED = CONTAINER_HANDLER + "#charTyped";
+    public static final String M_CHAR_CODEPOINT = CHAR_EVENT + "#codepoint";
+    public static final String M_GET_WINDOW = MINECRAFT + "#getWindow";
+    public static final String M_GUI_SCALE = WINDOW + "#getGuiScale";
     public static final String M_MOUSE_X = MOUSE_EVENT + "#x";
     public static final String M_MOUSE_Y = MOUSE_EVENT + "#y";
     public static final String M_MOUSE_BUTTON = MOUSE_EVENT + "#button";
@@ -60,6 +70,7 @@ public final class Minecraft12111Mappings {
                 .cls(MINECRAFT, "gfj").cls(KEYBOARD, "gfi").cls(GUI, "giq").cls(GAME_RENDERER, "hob")
                 .cls(GUI_GRAPHICS, "gir").cls(FONT, "gio").cls(SCREEN, "gsb").cls(CONTAINER_HANDLER, "gml")
                 .cls(COMPONENT, "yh").cls(KEY_EVENT, "gzb").cls(MOUSE_EVENT, "gzc").cls(DELTA_TRACKER, "gez")
+                .cls(CHAR_EVENT, "gyy").cls(WINDOW, "fyk")
                 .staticMethod(M_GET_INSTANCE, "gfj", "V", "()Lgfj;")
                 .method(M_TICK, "gfj", "x", "()V")
                 .method(M_SET_SCREEN, "gfj", "a", "(Lgsb;)V")
@@ -73,6 +84,14 @@ public final class Minecraft12111Mappings {
                 .method(M_FILL, "gir", "a", "(IIIII)V")
                 .method(M_DRAW_STRING, "gir", "a", "(Lgio;Ljava/lang/String;IIIZ)V")
                 .method(M_GUI_WIDTH, "gir", "a", "()I")
+                .method(M_FILL_GRADIENT, "gir", "a", "(IIIIII)V")
+                .method(M_POSE, "gir", "e", "()Lorg/joml/Matrix3x2fStack;")
+                .method(M_NEXT_STRATUM, "gir", "c", "()V")
+                .method(M_MOUSE_SCROLLED, "gml", "a", "(DDDD)Z")
+                .method(M_CHAR_TYPED, "gml", "a", "(Lgyy;)Z")
+                .method(M_CHAR_CODEPOINT, "gyy", "c", "()I")
+                .method(M_GET_WINDOW, "gfj", "aR", "()Lfyk;")
+                .method(M_GUI_SCALE, "fyk", "s", "()I")
                 .method(M_GUI_HEIGHT, "gir", "b", "()I")
                 .method(M_FONT_WIDTH, "gio", "b", "(Ljava/lang/String;)I")
                 .field(F_LINE_HEIGHT, "gio", "b", "I")

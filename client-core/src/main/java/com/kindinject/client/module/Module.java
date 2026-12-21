@@ -50,8 +50,15 @@ public abstract class Module {
     public final Category getCategory() { return category; }
     public final List<Setting<?>> getSettings() { return Collections.unmodifiableList(settings); }
     public final boolean isEnabled() { return enabled; }
+    /** Portable key code (GLFW numbering, see {@link com.kindinject.client.input.Keys}); -1 = none. */
     public int getKeyBind() { return keyBind; }
-    public void setKeyBind(int key) { this.keyBind = key; }
+    public void setKeyBind(int key) { this.keyBind = key < 0 ? -1 : key; }
+
+    /** Icon id shown on the module card. Defaults to the category icon. */
+    public String iconId() { return category.iconId(); }
+
+    /** True for modules that only demonstrate the UI and never change gameplay. */
+    public boolean isDemo() { return false; }
 
     /** Only ModuleManager changes the state so lifecycle and subscriptions stay consistent. */
     final void setEnabledInternal(boolean enabled) { this.enabled = enabled; }

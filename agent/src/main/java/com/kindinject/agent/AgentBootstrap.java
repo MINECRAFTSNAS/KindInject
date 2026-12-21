@@ -11,6 +11,8 @@ import com.kindinject.clickgui.ClickGUIManager;
 import com.kindinject.clickgui.Theme;
 import com.kindinject.client.Client;
 import com.kindinject.client.ClientContext;
+import com.kindinject.client.config.ConfigManager;
+import com.kindinject.client.input.Keys;
 import com.kindinject.common.AgentArgs;
 import com.kindinject.common.GameVersion;
 import com.kindinject.common.Stage;
@@ -150,17 +152,18 @@ public final class AgentBootstrap {
         report(Stage.EVENTBUS, client.eventBus().isActive() ? StageResult.OK : StageResult.FAIL, "EventBus active");
         log.info("EventBus initialized.");
         int count = DefaultModules.registerAll(client.modules(), log, d.version.id());
-        try {
-            List<String> restored = client.modules().load(client.context().configFile());
-            if (!restored.isEmpty()) log.warn("Module config problems: " + restored);
-        } catch (Exception e) {
-            log.warn("Module config not loaded: " + e);
-        }
-        report(Stage.MODULES, StageResult.OK, count + " modules registered in 5 categories");
+        ClickGUIManager gui = new ClickGUIManager(client.modules(), Theme.load(), d.version.id());
+        gui.setInjectionStatus("Initializing");
+        gui.attachConfig(client.config());
+        ConfigManager.Result legacy = client.config().migrateLegacy(client.context().configFile());
+        if (legacy != null) log.info("Config: " + legacy);
+        ConfigManager.Result loaded = client.config().load();
+        if (!loaded.ok || !loaded.problems.isEmpty()) log.warn("Config: " + loaded);
+        else log.info("Config: " + loaded.message + " (" + client.config().defaultFile() + ")");
+        report(Stage.MODULES, StageResult.OK, count + " modules registered in 5 categories; " + loaded.message);
         log.info("ModuleManager initialized.");
 
         // ---- hooks ------------------------------------------------------------------------------
-        ClickGUIManager gui = new ClickGUIManager(client.modules(), Theme.load(), d.version.id());
         ClientHookListener listener = new ClientHookListener(client, adapter, gui, log);
         HookBridge.install(listener);
         TransformerManager tm = new TransformerManager(inst);
@@ -209,15 +212,17 @@ public final class AgentBootstrap {
             report(Stage.COMPLETE, StageResult.FAIL, "Partial initialization: client running without ClickGUI");
             return;
         }
-        report(Stage.CLICKGUI_REGISTERED, StageResult.OK, "Generated screen class registered; toggle key RIGHT SHIFT (code " + adapter.rightShiftKeyCode() + ")");
+        report(Stage.CLICKGUI_REGISTERED, StageResult.OK, "Generated screen class registered; toggle key " + Keys.name(gui.guiKey())
+                + " (native RIGHT SHIFT code " + adapter.rightShiftKeyCode() + ")");
         log.info("ClickGUI registered.");
-        log.info("Press RIGHT SHIFT to open ClickGUI.");
+        log.info("Press " + Keys.name(gui.guiKey()) + " to open ClickGUI.");
 
         Runtime.getRuntime().addShutdownHook(new Thread(new Runnable() {
             public void run() { Client c = Client.get(); if (c != null) c.shutdown(); }
         }, "KindInject-Shutdown"));
 
         if (STATE.allRequiredOk()) {
+            gui.setInjectionStatus("Injected");
             report(Stage.COMPLETE, StageResult.OK, "All required stages verified");
             log.info("Injection completed successfully.");
         } else {

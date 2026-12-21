@@ -13,6 +13,10 @@ public interface HookListener {
     boolean screenMouseDragged(Object screen, double x, double y, int button);
     boolean screenKey(Object screen, int keyCode, char typedChar);
     void screenClosed(Object screen);
+    /** Mouse wheel; x/y are -1 when the version does not report a position with the event. */
+    boolean screenScrolled(Object screen, double x, double y, double amount);
+    /** A typed character (1.21.11 CharacterEvent; 1.8.9 delivers characters with screenKey). */
+    boolean screenChar(Object screen, int codepoint);
 
     /** A hook threw; the bridge keeps the game alive and reports here. */
     void onHookError(String hook, Throwable error, boolean disabled);

@@ -1,5 +1,6 @@
 package com.kindinject.client;
 
+import com.kindinject.client.config.ConfigManager;
 import com.kindinject.client.event.Event;
 import com.kindinject.client.module.Module;
 import com.kindinject.client.module.ModuleManager;
@@ -14,6 +15,7 @@ public final class Client {
     private final ClientContext context;
     private final EventBus eventBus;
     private final ModuleManager moduleManager;
+    private final ConfigManager config;
     private volatile boolean running;
 
     private Client(ClientContext context) {
@@ -33,6 +35,7 @@ public final class Client {
                 log.error("Module " + module.getName() + " failed in " + phase, error);
             }
         });
+        this.config = new ConfigManager(moduleManager, context.dataDir(), log);
     }
 
     /** Creates the singleton. @throws IllegalStateException when already created */
@@ -49,17 +52,15 @@ public final class Client {
     public ClientContext context() { return context; }
     public EventBus eventBus() { return eventBus; }
     public ModuleManager modules() { return moduleManager; }
+    public ConfigManager config() { return config; }
     public boolean isRunning() { return running; }
 
     /** Stops event dispatch and disables modules. The agent itself stays loaded (JVM limitation). */
     public synchronized void shutdown() {
         if (!running) return;
         running = false;
-        try {
-            moduleManager.save(context.configFile());
-        } catch (Exception e) {
-            context.logger().warn("Could not save module config: " + e);
-        }
+        ConfigManager.Result r = config.save();
+        if (!r.ok) context.logger().warn("Could not save config on shutdown: " + r.message);
         moduleManager.shutdown();
         eventBus.shutdown();
         context.logger().info("Client core shut down.");

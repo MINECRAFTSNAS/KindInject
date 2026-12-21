@@ -57,6 +57,9 @@ public interface MinecraftAdapter {
     /** Key code the adapter uses for RIGHT SHIFT in this version's input system. */
     int rightShiftKeyCode();
 
+    /** Translates a version native key code to the portable (GLFW numbered) code; -1 when unknown. */
+    int toPortableKey(int nativeKey);
+
     /** Decodes the raw key hook payload into {keyCode, action(1=press,0=release,2=repeat)} or null. */
     int[] decodeKey(int action, Object event);
 

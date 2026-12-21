@@ -84,13 +84,22 @@ class Minecraft12111BytecodeTest implements Opcodes {
     @Test
     void hooksTransformRealClassesIntoValidBytecode() throws Exception {
         List<GameHook> hooks = Minecraft12111Hooks.create(table);
-        assertEquals(4, hooks.size());
+        assertEquals(5, hooks.size());
         for (GameHook h : hooks) {
             assertTrue(h.validate());
             byte[] original = TestJars.classBytes(jar, h.getTargetClass());
             byte[] out = h.transform(original);
             assertNotNull(out, h.id());
             TestJars.verify(out);
+            // the JVM's own verifier (stack map frames), with every hook of the class applied
+            byte[] all = original;
+            for (GameHook other : hooks) {
+                if (!other.getTargetClass().equals(h.getTargetClass())) continue;
+                byte[] o = other.transform(all);
+                if (o != null) all = o;
+            }
+            Throwable inconclusive = TestJars.jvmVerify(jar, "1.21.11", h.getTargetClass(), all);
+            if (inconclusive != null) System.out.println("JVM verification of " + h.id() + " inconclusive: " + inconclusive);
             assertNull(h.transform(out), "idempotent " + h.id());
             ClassNode a = TestJars.node(original), b = TestJars.node(out);
             assertEquals(a.methods.size(), b.methods.size());
@@ -126,6 +135,29 @@ class Minecraft12111BytecodeTest implements Opcodes {
         }
         assertNotNull(TestJars.method(screen, "<init>", "(Lyh;)V"));
         assertNotNull(TestJars.method(cls("yh"), "b", "(Ljava/lang/String;)Lyw;"));
-        assertEquals(9, g.methods.size());
+        assertEquals(11, g.methods.size());
+    }
+
+    /** The 0.1.0 render2d hook (TAIL code loading local 1) is rejected before it reaches the JVM. */
+    @Test
+    void tailHookReadingLocalsIsRejected() throws Exception {
+        MappingTable.Entry gui = table.get(Minecraft12111Mappings.M_GUI_RENDER);
+        com.kindinject.adapter.InsertCallHook bad = new com.kindinject.adapter.InsertCallHook("bad", gui.owner, gui.name, gui.desc,
+                com.kindinject.adapter.InsertCallHook.Point.TAIL, target -> {
+                    org.objectweb.asm.tree.InsnList l = new org.objectweb.asm.tree.InsnList();
+                    l.add(new org.objectweb.asm.tree.VarInsnNode(ALOAD, 1));
+                    l.add(new org.objectweb.asm.tree.MethodInsnNode(INVOKESTATIC, com.kindinject.bridge.HookBridge.INTERNAL_NAME, "onRender2D", "(Ljava/lang/Object;)V", false));
+                    return l;
+                });
+        assertThrows(com.kindinject.adapter.HookException.class, () -> bad.transform(TestJars.classBytes(jar, gui.owner)));
+    }
+
+    /** A class the real game rejected (VerifyError on retransform) is also rejected by jvmVerify. */
+    @Test
+    void jvmVerifyDetectsFrameErrors() throws Exception {
+        File dump = new File(TestJars.dir(), "bad-giq-0.1.0.class");
+        Assumptions.assumeTrue(dump.isFile(), "0.1.0 bad dump not available");
+        byte[] bad = java.nio.file.Files.readAllBytes(dump.toPath());
+        assertThrows(AssertionError.class, () -> TestJars.jvmVerify(jar, "1.21.11", "giq", bad));
     }
 }

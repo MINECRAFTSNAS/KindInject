@@ -97,11 +97,27 @@ public class InsertCallHook implements GameHook, Opcodes {
                 if (op >= IRETURN && op <= RETURN) returns.add(n);
             }
             if (returns.isEmpty()) throw new HookException("No return instruction in " + owner + "." + name + desc);
-            for (AbstractInsnNode r : returns) target.instructions.insertBefore(r, call.build(target));
+            for (AbstractInsnNode r : returns) {
+                InsnList l = call.build(target);
+                requireNoLocalReads(l);
+                target.instructions.insertBefore(r, l);
+            }
         }
         ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         cn.accept(cw);
         return cw.toByteArray();
+    }
+
+    /**
+     * javac drops dead locals from the stack map frames, so near a return a parameter can already
+     * be "top" for the verifier (real case: Gui.render in 1.21.11, VerifyError on retransform).
+     * TAIL code therefore must never read locals; capture them at HEAD instead.
+     */
+    static void requireNoLocalReads(InsnList l) {
+        for (AbstractInsnNode n = l.getFirst(); n != null; n = n.getNext()) {
+            int op = n.getOpcode();
+            if (op >= ILOAD && op <= ALOAD) throw new HookException("TAIL hook code must not read locals (stack map frames may not contain them)");
+        }
     }
 
     private boolean alreadyHooked(MethodNode m) {

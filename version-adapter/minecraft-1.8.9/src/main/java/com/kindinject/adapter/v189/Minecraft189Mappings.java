@@ -17,6 +17,7 @@ public final class Minecraft189Mappings {
     public static final String FONT = "net/minecraft/client/gui/FontRenderer";
     public static final String SCALED_RES = "net/minecraft/client/gui/ScaledResolution";
     public static final String ENTITY_RENDERER = "net/minecraft/client/renderer/EntityRenderer";
+    public static final String GL_STATE = "net/minecraft/client/renderer/GlStateManager";
 
     public static final String M_GET_MINECRAFT = MINECRAFT + "#getMinecraft";
     public static final String M_RUN_TICK = MINECRAFT + "#runTick";
@@ -35,6 +36,18 @@ public final class Minecraft189Mappings {
     public static final String F_FONT_HEIGHT = FONT + "#FONT_HEIGHT";
     public static final String M_SR_WIDTH = SCALED_RES + "#getScaledWidth";
     public static final String M_SR_HEIGHT = SCALED_RES + "#getScaledHeight";
+    public static final String M_SR_SCALE = SCALED_RES + "#getScaleFactor";
+    public static final String M_DRAW_GRADIENT = GUI + "#drawGradientRect";
+    public static final String M_GUI_INIT = GUI + "#<init>";
+    public static final String M_GL_PUSH = GL_STATE + "#pushMatrix";
+    public static final String M_GL_POP = GL_STATE + "#popMatrix";
+    public static final String M_GL_TRANSLATE = GL_STATE + "#translate";
+    public static final String M_GL_SCALE = GL_STATE + "#scale";
+    public static final String M_GL_ENABLE_BLEND = GL_STATE + "#enableBlend";
+    public static final String M_GL_DISABLE_BLEND = GL_STATE + "#disableBlend";
+    public static final String M_GL_BLEND_FUNC = GL_STATE + "#tryBlendFuncSeparate";
+    public static final String M_GL_COLOR = GL_STATE + "#color";
+    public static final String M_SCREEN_MOUSE_INPUT = GUI_SCREEN + "#handleMouseInput";
     public static final String M_SCREEN_INIT = GUI_SCREEN + "#<init>";
     public static final String M_SCREEN_DRAW = GUI_SCREEN + "#drawScreen";
     public static final String M_SCREEN_CLICK = GUI_SCREEN + "#mouseClicked";
@@ -53,6 +66,7 @@ public final class Minecraft189Mappings {
                 .cls(FONT, "avn")
                 .cls(SCALED_RES, "avr")
                 .cls(ENTITY_RENDERER, "bfk")
+                .cls(GL_STATE, "bfl")
                 .staticMethod(M_GET_MINECRAFT, "ave", "A", "()Lave;")
                 .method(M_RUN_TICK, "ave", "s", "()V")
                 .method(M_DISPATCH_KEYPRESSES, "ave", "Z", "()V")
@@ -70,6 +84,18 @@ public final class Minecraft189Mappings {
                 .field(F_FONT_HEIGHT, "avn", "a", "I")
                 .method(M_SR_WIDTH, "avr", "a", "()I")
                 .method(M_SR_HEIGHT, "avr", "b", "()I")
+                .method(M_SR_SCALE, "avr", "e", "()I")
+                .method(M_DRAW_GRADIENT, "avp", "a", "(IIIIII)V")
+                .method(M_GUI_INIT, "avp", "<init>", "()V")
+                .staticMethod(M_GL_PUSH, "bfl", "E", "()V")
+                .staticMethod(M_GL_POP, "bfl", "F", "()V")
+                .staticMethod(M_GL_TRANSLATE, "bfl", "b", "(FFF)V")
+                .staticMethod(M_GL_SCALE, "bfl", "a", "(FFF)V")
+                .staticMethod(M_GL_ENABLE_BLEND, "bfl", "l", "()V")
+                .staticMethod(M_GL_DISABLE_BLEND, "bfl", "k", "()V")
+                .staticMethod(M_GL_BLEND_FUNC, "bfl", "a", "(IIII)V")
+                .staticMethod(M_GL_COLOR, "bfl", "c", "(FFFF)V")
+                .method(M_SCREEN_MOUSE_INPUT, "axu", "k", "()V")
                 .method(M_SCREEN_INIT, "axu", "<init>", "()V")
                 .method(M_SCREEN_DRAW, "axu", "a", "(IIF)V")
                 .method(M_SCREEN_CLICK, "axu", "a", "(III)V")

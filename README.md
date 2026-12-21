@@ -6,6 +6,8 @@ KindInject 是一个**独立于 Forge/Fabric** 的 Minecraft Java 版运行时�
 
 > 当前阶段只包含注入框架、客户端核心、ClickGUI 和注入状态验证。Combat / Movement / Player / Render / Other 五个分类目前只有**无游戏影响的 Demo 模块**，具体功能留给日后接入的、具有合法授权的模块。
 
+![ClickGUI 1.21.11](docs/screenshots/1.21.11-03-settings-panel.png)
+
 ## 功能一览
 
 | 部分 | 内容 |
@@ -16,7 +18,7 @@ KindInject 是一个**独立于 Forge/Fabric** 的 Minecraft Java 版运行时�
 | 版本适配 | 1.8.9（Notch 名 / MCP stable_22，LWJGL2，GuiScreen）与 1.21.11（Mojang 官方映射，GLFW，Screen / GuiGraphics）各自独立实现；映射表注入前逐项对照运行中的类校验 |
 | ASM | HookRegistry 防重复；按类名 + 方法名 + 描述符精确匹配；仅处理游戏 ClassLoader 的目标类；保存原始字节码（`kindinject/dumps/`）；幂等；失败时类保持原样并报告 |
 | Client Core | EventBus（Tick / Render2D / Render3D / Key / World / Player / Input 事件均来自真实 Hook）、Module / Category / Settings、ModuleManager（注册、查询、开关、生命周期、配置保存读取、事件订阅） |
-| ClickGUI | 右 Shift 开关（防抖、聊天/背包等界面打开时不抢占）；五分类标签；圆角、阴影、悬停、开关动画、拖动窗口、自适应分辨率；不暂停游戏、不覆盖全屏（1.21.11 关闭了背景模糊） |
+| ClickGUI 0.2.0 | 紫黑半透明风格：侧栏五分类 + 分类横幅 + 模块卡片 + Module Info / Client Information + Config 卡片；8 种设置控件（开关、滑块、整数/小数输入、下拉、模式、取色器、按键）；按真实帧时间的开关/悬停/分类/打开关闭动画；右 Shift（可改）、ESC 逐层返回、右键设置、滚轮、拖动、改大小、模块快捷键；JSON 配置（`kindinject/config/`，损坏自动恢复）；Toast 通知；按 GUI Scale 自适应。已在真实 1.8.9 / 1.21.11 中验证，截图见 [docs/screenshots](docs/screenshots) |
 | 日志 | 游戏内日志通过游戏自己的 Log4j（反射）写入 `logs/latest.log`，格式 `[Client] ...`；失败时回退到游戏 stdout + `kindinject/logs/agent.log` 并在 Injector 中报告 |
 
 ## 支持矩阵
@@ -91,7 +93,7 @@ scripts/                   启动脚本与 EXE 打包脚本
 ## 测试
 
 ```bash
-./gradlew test                                              # 33 个单元/字节码测试
+./gradlew test                                              # 45 个单元/字节码测试
 tools/simulation/run-sim.sh 1.21.11 <JDK21> <JDK21>         # 模拟运行时端到端
 tools/simulation/run-sim.sh 1.8.9   <JDK8>  <JDK21>
 ```
@@ -107,4 +109,4 @@ tools/simulation/run-sim.sh 1.8.9   <JDK8>  <JDK21>
 
 ## 报告
 
-[构建](reports/build-report.md) · [兼容性](reports/compatibility-report.md) · [注入](reports/injection-report.md) · [测试](reports/test-report.md) · [已知问题](reports/known-issues.md)
+[构建](reports/build-report.md) · [兼容性](reports/compatibility-report.md) · [注入](reports/injection-report.md) · [测试](reports/test-report.md) · [ClickGUI](reports/clickgui-report.md) · [已知问题](reports/known-issues.md)

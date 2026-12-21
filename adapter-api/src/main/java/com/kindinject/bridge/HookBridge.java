@@ -69,6 +69,18 @@ public final class HookBridge {
         if (l != null) try { l.onRender2D(graphics); } catch (Throwable t) { fail("render2d", t); }
     }
 
+    // HUD hooks that need a local of the hooked method: the HEAD hook stores it, the TAIL hook
+    // (which must not read locals, see InsertCallHook) uses the stored value. Render thread only.
+    private static Object pendingGraphics;
+
+    public static void onRender2DBegin(Object graphics) { pendingGraphics = graphics; }
+
+    public static void onRender2DEnd() {
+        Object g = pendingGraphics;
+        pendingGraphics = null;
+        onRender2D(g);
+    }
+
     public static void onRender3D() {
         HookListener l = enter("render3d");
         if (l != null) try { l.onRender3D(); } catch (Throwable t) { fail("render3d", t); }
@@ -102,6 +114,18 @@ public final class HookBridge {
     public static boolean screenKey(Object screen, int key, char ch) {
         HookListener l = enter("screen.key");
         if (l != null) try { return l.screenKey(screen, key, ch); } catch (Throwable t) { fail("screen.key", t); }
+        return false;
+    }
+
+    public static boolean screenScroll(Object screen, double x, double y, double amount) {
+        HookListener l = enter("screen.scroll");
+        if (l != null) try { return l.screenScrolled(screen, x, y, amount); } catch (Throwable t) { fail("screen.scroll", t); }
+        return false;
+    }
+
+    public static boolean screenChar(Object screen, int codepoint) {
+        HookListener l = enter("screen.char");
+        if (l != null) try { return l.screenChar(screen, codepoint); } catch (Throwable t) { fail("screen.char", t); }
         return false;
     }
 

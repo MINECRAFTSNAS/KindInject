@@ -97,6 +97,28 @@ public final class Minecraft12111ClickGUI implements ClickGUIManager.ScreenHost,
         mv.visitInsn(IRETURN);
         mv.visitMaxs(0, 0); mv.visitEnd();
 
+        // mouseScrolled(double x, double y, double horizontal, double vertical)
+        e = m.get(M_MOUSE_SCROLLED);
+        mv = cw.visitMethod(ACC_PUBLIC, e.name, e.desc, null, null);
+        mv.visitCode();
+        mv.visitVarInsn(ALOAD, 0);
+        mv.visitVarInsn(DLOAD, 1); mv.visitVarInsn(DLOAD, 3); mv.visitVarInsn(DLOAD, 7);
+        mv.visitMethodInsn(INVOKESTATIC, b, "screenScroll", "(Ljava/lang/Object;DDD)Z", false);
+        mv.visitInsn(IRETURN);
+        mv.visitMaxs(0, 0); mv.visitEnd();
+
+        // charTyped(CharacterEvent)
+        e = m.get(M_CHAR_TYPED);
+        MappingTable.Entry cp = m.get(M_CHAR_CODEPOINT);
+        mv = cw.visitMethod(ACC_PUBLIC, e.name, e.desc, null, null);
+        mv.visitCode();
+        mv.visitVarInsn(ALOAD, 0);
+        mv.visitVarInsn(ALOAD, 1);
+        mv.visitMethodInsn(INVOKEVIRTUAL, cp.owner, cp.name, cp.desc, false);
+        mv.visitMethodInsn(INVOKESTATIC, b, "screenChar", "(Ljava/lang/Object;I)Z", false);
+        mv.visitInsn(IRETURN);
+        mv.visitMaxs(0, 0); mv.visitEnd();
+
         e = m.get(M_SCREEN_REMOVED);
         mv = cw.visitMethod(ACC_PUBLIC, e.name, e.desc, null, null);
         mv.visitCode();

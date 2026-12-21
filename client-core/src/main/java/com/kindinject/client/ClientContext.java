@@ -23,5 +23,6 @@ public final class ClientContext {
     public File gameDir() { return gameDir; }
     public ClientLogger logger() { return logger; }
     public File dataDir() { return new File(gameDir, "kindinject"); }
+    /** Legacy 0.1.0 config, imported once into config/default.json. */
     public File configFile() { return new File(dataDir(), "modules.properties"); }
 }
