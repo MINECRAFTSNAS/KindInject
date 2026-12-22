@@ -18,6 +18,7 @@ public final class MovementModules {
     public static List<Module> create(ClientLogger log) {
         List<Module> list = new ArrayList<Module>();
         list.add(new DemoModule(Category.MOVEMENT, log));
+        list.add(new Sprint());
         return list;
     }
 }

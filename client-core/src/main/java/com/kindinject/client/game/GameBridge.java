@@ -13,4 +13,7 @@ public interface GameBridge {
 
     /** Sends a chat line to the server as the player. */
     void sendChat(String text);
+
+    /** Holds or releases the game's sprint key, as if the player pressed it. */
+    default void setSprintKeyDown(boolean down);
 }

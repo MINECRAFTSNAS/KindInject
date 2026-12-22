@@ -1,6 +1,7 @@
 package com.kindinject.client;
 
 import com.kindinject.client.command.CommandManager;
+import com.kindinject.client.command.commands.BindCommand;
 import com.kindinject.client.config.ConfigManager;
 import com.kindinject.client.event.ChatSendEvent;
 import com.kindinject.client.event.Event;
@@ -47,6 +48,7 @@ public final class Client {
         this.eventBus.subscribe(ChatSendEvent.class, new EventListener<ChatSendEvent>() {
             public void on(ChatSendEvent e) { commandManager.onChatSend(e); }
         });
+        commandManager.commands.add(new BindCommand());
     }
 
     /** Creates the singleton. @throws IllegalStateException when already created */
