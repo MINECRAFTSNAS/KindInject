@@ -2,7 +2,9 @@ package com.kindinject.client;
 
 import com.kindinject.client.command.CommandManager;
 import com.kindinject.client.config.ConfigManager;
+import com.kindinject.client.event.ChatSendEvent;
 import com.kindinject.client.event.Event;
+import com.kindinject.client.event.EventListener;
 import com.kindinject.client.game.GameBridge;
 import com.kindinject.client.module.Module;
 import com.kindinject.client.module.ModuleManager;
@@ -11,6 +13,8 @@ import com.kindinject.client.module.ModuleManager;
 public final class Client {
 
     public static final String NAME = "KindInject";
+    /** Chat prefix with & colour codes, like Myau.clientName. */
+    public static final String CLIENT_NAME = "&7[&dKindInject&7]&r ";
 
     private static volatile Client instance;
 
@@ -40,6 +44,9 @@ public final class Client {
             }
         });
         this.config = new ConfigManager(moduleManager, context.dataDir(), log);
+        this.eventBus.subscribe(ChatSendEvent.class, new EventListener<ChatSendEvent>() {
+            public void on(ChatSendEvent e) { commandManager.onChatSend(e); }
+        });
     }
 
     /** Creates the singleton. @throws IllegalStateException when already created */

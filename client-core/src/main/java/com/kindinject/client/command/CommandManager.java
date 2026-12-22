@@ -1,66 +1,57 @@
 package com.kindinject.client.command;
 
+import com.kindinject.client.Client;
+import com.kindinject.client.event.ChatSendEvent;
 import com.kindinject.client.util.ChatUtil;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 
-/** Holds the client commands and runs the one a chat line names. */
-public final class CommandManager {
-    public static final String PREFIX = ".";
+/**
+ * Structure follows Myau's CommandManager (used with permission).
+ * Myau intercepts the C01PacketChatMessage packet; here the version adapters post a ChatSendEvent
+ * from their chat-send hook instead, so client-core stays free of net.minecraft.
+ */
+public class CommandManager {
+    public ArrayList<Command> commands;
 
-    private final List<Command> commands = new ArrayList<Command>();
-
-    public void register(Command command) {
-        for (String name : command.getNames()) {
-            if (find(name) != null) throw new IllegalArgumentException("Command name already used: " + name);
-        }
-        commands.add(command);
+    public CommandManager() {
+        this.commands = new ArrayList<>();
     }
 
-    public List<Command> getCommands() { return Collections.unmodifiableList(commands); }
-
-    /** Finds a command by its name or an alias, ignoring case. */
-    public Command find(String name) {
-        for (Command c : commands) {
-            for (String n : c.getNames()) {
-                if (n.equalsIgnoreCase(name)) return c;
+    public void handleCommand(String string) {
+        List<String> params = Arrays.asList(string.substring(1).trim().split("\\s+"));
+        ArrayList<String> arrayList = new ArrayList<>(params);
+        if (params.get(0).isEmpty()) {
+            ChatUtil.sendFormatted(String.format("%sUnknown command&r", Client.CLIENT_NAME).replace("&", "§"));
+        } else {
+            for (Command command : this.commands) {
+                for (String name : command.names) {
+                    if (params.get(0).equalsIgnoreCase(name)) {
+                        command.runCommand(arrayList);
+                        return;
+                    }
+                }
             }
+            ChatUtil.sendFormatted(String.format("%sUnknown command (&o%s&r)&r", Client.CLIENT_NAME, params.get(0)).replace("&", "§"));
         }
-        return null;
     }
 
-    /** True when the chat line is meant for the command system and must not reach the server. */
-    public static boolean isCommand(String message) {
-        return message != null && message.startsWith(PREFIX);
+    public boolean isTypingCommand(String string) {
+        if (string == null || string.length() < 2) {
+            return false;
+        } else {
+            return string.charAt(0) == '.' && Character.isLetterOrDigit(string.charAt(1));
+        }
     }
 
-    /**
-     * Runs the command in a chat line such as ".toggle Sprint".
-     * @return true when the line was a command line (handled or not), so the caller cancels sending it
-     */
-    public boolean handleCommand(String message) {
-        if (!isCommand(message)) return false;
-        String body = message.substring(PREFIX.length()).trim();
-        if (body.isEmpty()) {
-            ChatUtil.sendFormatted("&cType a command after \"" + PREFIX + "\", for example " + PREFIX + "list");
-            return true;
+    /** Subscribed to ChatSendEvent by Client; replaces Myau's onPacket. */
+    public void onChatSend(ChatSendEvent event) {
+        String msg = event.getMessage();
+        if (this.isTypingCommand(msg)) {
+            event.cancel();
+            this.handleCommand(msg);
         }
-        List<String> words = new ArrayList<String>(Arrays.asList(body.split("\\s+")));
-        String name = words.remove(0).toLowerCase(Locale.ROOT);
-        Command command = find(name);
-        if (command == null) {
-            ChatUtil.sendFormatted("&cUnknown command: " + name);
-            return true;
-        }
-        try {
-            command.runCommand(words);
-        } catch (RuntimeException e) {
-            ChatUtil.sendFormatted("&cUsage: " + PREFIX + command.getUsage());
-        }
-        return true;
     }
 }
