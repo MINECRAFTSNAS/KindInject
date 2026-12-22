@@ -29,7 +29,7 @@ import java.util.Map;
  * portable (GLFW numbered) key codes.
  * <p>
  * Layout: sidebar (brand + five categories) | center (category banner + scrollable module cards,
- * or the settings panel of one module) | right panel (Module Info / Client Information + Config).
+ * or the settings panel of one module) | right panel (Module Info / Client Information). Configs are managed with the .config command.
  */
 public final class ClickGUI {
 
@@ -38,9 +38,6 @@ public final class ClickGUI {
         void toggle(Module module);
         void settingChanged(Module module, Setting<?> setting);
         void requestClose();
-        ConfigManager.Result saveConfig();
-        ConfigManager.Result loadConfig();
-        ConfigManager.Result resetConfig();
         int guiKey();
         void setGuiKey(int key);
         void toast(Toasts.Kind kind, String title, String message);
@@ -422,11 +419,9 @@ public final class ClickGUI {
         int fh = c.fontHeight();
         int rx2 = x + w - pad, rx1 = rx2 - rpw;
         int top = y + headerH + 8, bottom = y + h - pad;
-        int btnH = fh + 5, cfgH = 20 + 3 * (btnH + 3);
-        int cfgY = bottom - cfgH;
 
-        // Module Info / Client Information
-        int iy2 = cfgY - 6;
+        // Module Info / Client Information (full height; configs are handled by the .config command)
+        int iy2 = bottom;
         c.round(rx1, top, rx2, iy2, 6, t.panel);
         c.outline(rx1, top, rx2, iy2, 6, t.border);
         Module m = selectedModule;
@@ -474,31 +469,6 @@ public final class ClickGUI {
         c.popClip();
         isc.setMax(Math.max(0, (ry - ry0) - (iy2 - 3 - (top + 26))));
         if (isc.max > 0) scrollbar(isc, rx2 - 4, top + 23, iy2 - 4, (ry - ry0) + 4);
-
-        // Config card
-        c.round(rx1, cfgY, rx2, bottom, 6, t.panel);
-        c.outline(rx1, cfgY, rx2, bottom, 6, t.border);
-        c.icon("save", rx1 + 7, cfgY + 5, 1, t.accent);
-        c.text("Config", rx1 + 22, cfgY + 7, t.text, false);
-        int by = cfgY + 20;
-        button("cfg.save", "Save Config", "save", rx1 + 7, by, rx2 - 7, by + btnH, true, new Runnable() {
-            public void run() { report(svc.saveConfig(), "Configuration saved."); }
-        });
-        by += btnH + 3;
-        button("cfg.load", "Load Config", "load", rx1 + 7, by, rx2 - 7, by + btnH, false, new Runnable() {
-            public void run() { report(svc.loadConfig(), "Configuration loaded."); }
-        });
-        by += btnH + 3;
-        button("cfg.reset", "Reset Config", "reset", rx1 + 7, by, rx2 - 7, by + btnH, false, new Runnable() {
-            public void run() { closeSettings(); report(svc.resetConfig(), "Configuration reset to defaults."); }
-        });
-    }
-
-    private void report(ConfigManager.Result r, String okText) {
-        if (r == null) { svc.toast(Toasts.Kind.ERROR, "CLIENT", "Config is not available."); return; }
-        if (!r.ok) svc.toast(Toasts.Kind.ERROR, "CLIENT", r.message);
-        else if (!r.problems.isEmpty()) svc.toast(Toasts.Kind.INFO, "CLIENT", r.message);
-        else svc.toast(Toasts.Kind.SUCCESS, "CLIENT", okText);
     }
 
     private int infoRow(String label, String value, int color, int lx, int vx, int ry) {

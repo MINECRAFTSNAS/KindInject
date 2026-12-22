@@ -158,9 +158,12 @@ public final class AgentBootstrap {
         gui.attachConfig(client.config());
         ConfigManager.Result legacy = client.config().migrateLegacy(client.context().configFile());
         if (legacy != null) log.info("Config: " + legacy);
-        ConfigManager.Result loaded = client.config().load();
-        if (!loaded.ok || !loaded.problems.isEmpty()) log.warn("Config: " + loaded);
-        else log.info("Config: " + loaded.message + " (" + client.config().defaultFile() + ")");
+        ConfigManager.Result loaded = client.config().startup();
+        if (!loaded.ok || !loaded.problems.isEmpty()) {
+            log.warn("Config: " + loaded);
+            gui.toasts().post(com.kindinject.clickgui.Toasts.Kind.INFO, "CLIENT", loaded.message);
+        }
+        else log.info("Config: " + loaded.message + " (" + client.config().file(client.config().active()) + ")");
         report(Stage.MODULES, StageResult.OK, count + " modules registered in 5 categories; " + loaded.message);
         log.info("ModuleManager initialized.");
 

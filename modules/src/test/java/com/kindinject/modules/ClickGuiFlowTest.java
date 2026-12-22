@@ -178,7 +178,7 @@ class ClickGuiFlowTest {
             if (s[2] <= 2 && s[1] * s[2] >= 700) assertTrue(realH >= 470 && realH <= 730, "480..720 px high " + at + ": " + realH);
             assertTrue(g.width() < s[0], "never covers the whole screen " + at);
             for (Category c : Category.values()) assertNotNull(g.locate("cat:" + c.name()), at);
-            assertNotNull(g.locate("cfg.save"), at);
+            assertNull(g.locate("cfg.save"), "config buttons moved to the .config command " + at);
             assertNotNull(g.locate("close"), at);
             assertTrue(r.strings.contains("CLIENT") && (r.strings.contains("Client Information") || r.strings.contains("Client Info")), at);
         }
@@ -474,13 +474,12 @@ class ClickGuiFlowTest {
         gui.mouseDragged(d[0] - 20, d[1] - 10, 0);
         gui.mouseReleased(d[0] - 20, d[1] - 10, 0);
         ga.setGuiKey(Keys.F1 + 7);
-        click(gui, r, t += 10 * MS, "cfg.save", 0);
+        assertTrue(ca.save().ok);
         File f = new File(dir, "config/default.json");
         assertTrue(f.isFile());
         String json = new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
         assertTrue(json.contains("\"Opacity\": \"33\"") && json.contains("\"guiKey\": \"F8\"") && json.contains("\"theme\": \"Dark Purple\""), json);
-        assertEquals(Toasts.Kind.SUCCESS, last(ga).kind);
-        assertEquals("Configuration saved.", last(ga).message);
+        assertTrue(json.contains("\"clientVersion\": \"" + com.kindinject.client.Client.VERSION + "\""), json);
 
         // fresh client: load restores modules, settings, keybinds, GUI state
         ModuleManager b = modules();
@@ -504,17 +503,16 @@ class ClickGuiFlowTest {
         assertEquals(gui.x(), gb.gui().x(), 1);
         assertEquals(gui.y(), gb.gui().y(), 1);
 
-        // Reset from the GUI: everything back to defaults
-        click(gb.gui(), r, 6_000_000_000L, "cfg.reset", 0);
+        // Reset: everything back to defaults
+        cb.reset();
         assertFalse(b.get(demo.id()).isEnabled());
         assertEquals(80.0, sb.opacity.get(), 0.001);
         assertEquals(Keys.RIGHT_SHIFT, gb.guiKey());
         assertEquals(Category.COMBAT, gb.gui().selected());
 
-        // Load from the GUI brings the saved state back
-        click(gb.gui(), r, 6_100_000_000L, "cfg.load", 0);
+        // Load brings the saved state back
+        assertTrue(cb.load().ok);
         assertTrue(b.get(demo.id()).isEnabled());
-        assertEquals("Configuration loaded.", last(gb).message);
 
         // corrupt file: kept aside, backup used, never throws
         cb.save(); // creates default.json.bak from the previous file
@@ -531,11 +529,58 @@ class ClickGuiFlowTest {
         ConfigManager.Result bad = cb.load();
         assertFalse(bad.ok);
 
-        // custom configs
-        assertTrue(cb.saveCustom("pvp").ok);
-        assertEquals(List.of("pvp"), cb.customConfigs());
-        assertTrue(cb.loadCustom("pvp").ok);
-        assertFalse(cb.loadCustom("../evil").ok, "path names are refused");
+        // named configs next to default.json; the last one used becomes the active one
+        assertTrue(cb.save("default").ok);
+        new File(dir, "config/default.json").setLastModified(System.currentTimeMillis() - 60_000);
+        assertTrue(cb.save("pvp").ok);
+        assertEquals("pvp", cb.active());
+        assertTrue(new File(dir, "config/pvp.json").isFile());
+        assertTrue(cb.list().contains("pvp") && cb.list().contains("default"), cb.list().toString());
+        assertEquals("pvp", cb.list().get(0), "newest first");
+        assertTrue(cb.load("!").ok);
+        assertEquals("default", cb.active());
+        assertTrue(cb.load("pvp").ok);
+        assertFalse(cb.load("../evil").ok, "path names are refused");
+        assertFalse(cb.load("missing").ok, "unknown config reported");
+        assertEquals("pvp", cb.active());
+        ConfigManager cc = new ConfigManager(modules(), dir, ClientLogger.STDOUT);
+        assertTrue(cc.startup().ok);
+        assertEquals("pvp", cc.active(), "startup loads the config used last");
+    }
+
+    @Test
+    void configFromAnotherClientVersionIsReplaced(@TempDir File dir) throws Exception {
+        ModuleManager a = modules();
+        ConfigManager ca = new ConfigManager(a, dir, ClientLogger.STDOUT);
+        Module demo = a.byCategory(Category.PLAYER).get(0);
+        a.setEnabled(demo, true);
+        demo.setKeyBind(Keys.A);
+        assertTrue(ca.save().ok);
+        File f = new File(dir, "config/default.json");
+        String json = new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8)
+                .replace("\"clientVersion\": \"" + com.kindinject.client.Client.VERSION + "\"", "\"clientVersion\": \"0.2.0\"");
+        Files.write(f.toPath(), json.getBytes(StandardCharsets.UTF_8));
+        new File(dir, "config/default.json.bak").delete();
+
+        ModuleManager b = modules();
+        ConfigManager cb = new ConfigManager(b, dir, ClientLogger.STDOUT);
+        ConfigManager.Result r = cb.startup();
+        assertTrue(r.ok, r.toString());
+        assertFalse(r.problems.isEmpty(), "replacement is reported");
+        assertFalse(b.get(demo.id()).isEnabled(), "old state not applied");
+        assertEquals(Keys.NONE, b.get(demo.id()).getKeyBind());
+        assertTrue(new File(dir, "config/default.json.outdated-0.2.0").isFile(), "old file kept");
+        String fresh = new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
+        assertTrue(fresh.contains(com.kindinject.client.Client.VERSION), "defaults saved with the current version");
+        assertTrue(cb.load().ok && cb.load().problems.isEmpty(), "second load trusts the new file");
+
+        // 0.2.0 layout: config/custom/<name>.json is moved up into config/
+        File custom = new File(dir, "config/custom");
+        custom.mkdirs();
+        Files.write(new File(custom, "old.json").toPath(), fresh.getBytes(StandardCharsets.UTF_8));
+        new ConfigManager(modules(), dir, ClientLogger.STDOUT).startup();
+        assertTrue(new File(dir, "config/old.json").isFile());
+        assertFalse(custom.exists());
     }
 
     private static Toasts.Toast last(ClickGUIManager m) {

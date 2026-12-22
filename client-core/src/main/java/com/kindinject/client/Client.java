@@ -2,6 +2,7 @@ package com.kindinject.client;
 
 import com.kindinject.client.command.CommandManager;
 import com.kindinject.client.command.commands.BindCommand;
+import com.kindinject.client.command.commands.ConfigCommand;
 import com.kindinject.client.config.ConfigManager;
 import com.kindinject.client.event.ChatSendEvent;
 import com.kindinject.client.event.Event;
@@ -14,6 +15,8 @@ import com.kindinject.client.module.ModuleManager;
 public final class Client {
 
     public static final String NAME = "KindInject";
+    /** Client version; also written into every config file (older configs are replaced). */
+    public static final String VERSION = "0.3.0";
     /** Chat prefix with & colour codes, like Myau.clientName. */
     public static final String CLIENT_NAME = "&7[&dKindInject&7]&r ";
 
@@ -49,6 +52,7 @@ public final class Client {
             public void on(ChatSendEvent e) { commandManager.onChatSend(e); }
         });
         commandManager.commands.add(new BindCommand());
+        commandManager.commands.add(new ConfigCommand());
     }
 
     /** Creates the singleton. @throws IllegalStateException when already created */

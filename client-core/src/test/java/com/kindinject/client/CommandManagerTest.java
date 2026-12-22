@@ -81,6 +81,27 @@ class CommandManagerTest {
     }
 
     @Test
+    void configCommandSavesListsAndLoadsNamedConfigs() {
+        assertTrue(send(".config save pvp"));
+        assertTrue(new File(dir, "kindinject/config/pvp.json").isFile());
+        assertTrue(printed.get(printed.size() - 1).contains("Saved config"), printed.toString());
+        printed.clear();
+        assertTrue(send(".cfg list"));
+        assertTrue(printed.get(0).contains("Configs:"));
+        assertTrue(printed.stream().anyMatch(l -> l.contains("pvp") && l.contains("active")), printed.toString());
+        printed.clear();
+        assertTrue(send(".c load nothere"));
+        assertTrue(printed.get(0).contains("not found"), printed.toString());
+        printed.clear();
+        assertTrue(send(".config load"));
+        assertTrue(printed.get(0).contains("Missing config name"));
+        printed.clear();
+        assertTrue(send(".config l default"));
+        assertEquals("default", client.config().active());
+        assertTrue(sent.isEmpty());
+    }
+
+    @Test
     void colorCodes() {
         assertEquals("\u00a7aOn \u00a7lB &z", ChatColors.formatColor("&aOn &LB &z"));
     }

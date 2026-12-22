@@ -1,6 +1,6 @@
 # 测试报告 / Test Report
 
-`./gradlew test`：**53 个测试，全部通过，0 跳过**（真实客户端 JAR 位于 `../mc/`）。
+`./gradlew test`：**55 个测试，全部通过，0 跳过**（真实客户端 JAR 位于 `../mc/`）。
 
 | 模块 | 测试类 | 数量 | 覆盖 |
 |---|---|---|---|
@@ -9,8 +9,8 @@
 | adapter-api | CancellableHeadHookTest | 3 | 可取消的方法头 Hook（`if (onChatSend(msg)) return;`）：Java 6/8/17 类文件、方法开头即有循环（栈帧）、幂等、无监听器时不拦截、非法定义 |
 | adapter-api | MappingTableTest | 1 | 对照运行中类校验（含构造器）、重复与缺失映射 |
 | client-core | EventBusTest | 1 | 按类型分发、监听器异常隔离、关闭后不再分发 |
-| client-core | CommandManagerTest | 5 | 按 Myau 结构：ChatSendEvent 拦截 `.`+字母/数字开头的行、名称/别名忽略大小写、args[0] 为命令名、`...`/`. hi` 不拦截、未知命令带前缀本地提示、`&` 颜色码（假 GameBridge） |
-| modules | ClickGuiFlowTest | 12 | 分类元数据、开关动画时序与防抖、6 种分辨率 × GUI Scale 布局、分类/卡片/开关/信息栏/拖动、滚轮滚动与裁剪、全部 8 种设置控件、GUI 键与模块键位、JSON 保存/读取/重置/损坏恢复/自定义配置、HUD Toast、事件只发给启用模块、旧配置导入 |
+| client-core | CommandManagerTest | 6 | 按 Myau 结构：ChatSendEvent 拦截 `.`+字母/数字开头的行、名称/别名忽略大小写、args[0] 为命令名、`...`/`. hi` 不拦截、未知命令带前缀本地提示、`&` 颜色码（假 GameBridge） |
+| modules | ClickGuiFlowTest | 13 | 分类元数据、开关动画时序与防抖、6 种分辨率 × GUI Scale 布局、分类/卡片/开关/信息栏/拖动、滚轮滚动与裁剪、全部 8 种设置控件、GUI 键与模块键位、JSON 保存/读取/重置/损坏恢复/自定义配置、HUD Toast、事件只发给启用模块、旧配置导入 |；0.3.0：命名配置、记住上次配置、旧版本配置被替换并保留、0.2.0 custom/ 目录迁移；`.config` 命令
 | injector | RuntimeDetectorTest | 6 | 1.8.9/1.21.11 识别、仅凭名称不认定、版本/Loader/Java 不符、Token 脱敏、Java 版本解析 |
 | injector | LegacyReplyTest | 3 | Java 8 目标的 “0” 回复识别 |
 | injector | InjectorCoreTest | 3 | 状态机只允许真实推进、握手只接受正确 Token、日志滚动与异常堆栈 |

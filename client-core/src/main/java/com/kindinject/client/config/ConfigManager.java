@@ -29,15 +29,18 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * keybinds, plus named sections contributed by other parts of the client (the ClickGUI stores its
  * theme, position, size and last category through a {@link Section}).
  * <pre>
- * &lt;gameDir&gt;/kindinject/config/default.json
- * &lt;gameDir&gt;/kindinject/config/custom/&lt;name&gt;.json
+ * &lt;gameDir&gt;/kindinject/config/&lt;name&gt;.json   (default.json is the "default" config)
+ * &lt;gameDir&gt;/kindinject/config/last.txt        (name of the config loaded last)
  * </pre>
+ * Every file records the client version that wrote it. A file from another client version is
+ * not trusted: it is kept as {@code <name>.json.outdated-<version>} and replaced by defaults.
  * Every failure is reported in the returned {@link Result}; nothing here throws into the game. A
  * file that cannot be parsed is kept as {@code *.corrupt-<time>} and the last good backup is used.
  */
 public final class ConfigManager {
 
-    public static final int FORMAT = 1;
+    public static final int FORMAT = 2;
+    public static final String DEFAULT = "default";
     private static final Charset UTF8 = Charset.forName("UTF-8");
 
     /** A named part of the config owned by another component. */
@@ -66,6 +69,7 @@ public final class ConfigManager {
     private final ClientLogger log;
     private final File dir;
     private final CopyOnWriteArrayList<Section> sections = new CopyOnWriteArrayList<Section>();
+    private volatile String active = DEFAULT;
 
     public ConfigManager(ModuleManager modules, File dataDir, ClientLogger log) {
         this.modules = modules;
@@ -80,23 +84,77 @@ public final class ConfigManager {
     public void addSection(Section s) { sections.add(s); }
 
     public File directory() { return dir; }
-    public File defaultFile() { return new File(dir, "default.json"); }
-    public File customDir() { return new File(dir, "custom"); }
+    public File defaultFile() { return file(DEFAULT); }
 
-    public File customFile(String name) {
-        String safe = name == null ? "" : name.replaceAll("[^A-Za-z0-9_.-]", "_");
-        if (safe.isEmpty() || safe.startsWith(".")) throw new IllegalArgumentException("Bad config name '" + name + "'");
-        return new File(customDir(), safe.endsWith(".json") ? safe : safe + ".json");
+    /** Name of the config that save() / load() without a name use (the one loaded or saved last). */
+    public String active() { return active; }
+
+    /**
+     * File of a named config. "default" and "!" mean default.json. Only letters, digits, '_', '-'
+     * and '.' are allowed, so a name can never point outside the config folder.
+     */
+    public File file(String name) { return new File(dir, normalize(name) + ".json"); }
+
+    static String normalize(String name) {
+        String n = name == null ? "" : name.trim();
+        if (n.toLowerCase(java.util.Locale.ROOT).endsWith(".json")) n = n.substring(0, n.length() - 5);
+        if (n.isEmpty() || n.equals("!")) return DEFAULT;
+        if (!n.matches("[A-Za-z0-9_.-]+") || n.startsWith(".")) throw new IllegalArgumentException("Bad config name '" + name + "'");
+        return n;
     }
 
-    /** Names of saved custom configs, sorted. */
-    public List<String> customConfigs() {
-        String[] files = customDir().list();
+    /** Saved configs, newest first. */
+    public List<String> list() {
+        File[] files = dir.listFiles();
+        List<File> found = new ArrayList<File>();
+        if (files != null) for (File f : files) if (f.isFile() && f.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".json")) found.add(f);
+        Collections.sort(found, new java.util.Comparator<File>() {
+            public int compare(File a, File b) {
+                int c = Long.compare(b.lastModified(), a.lastModified());
+                return c != 0 ? c : a.getName().compareTo(b.getName());
+            }
+        });
         List<String> out = new ArrayList<String>();
-        if (files == null) return out;
-        Arrays.sort(files);
-        for (String f : files) if (f.endsWith(".json")) out.add(f.substring(0, f.length() - 5));
+        for (File f : found) out.add(f.getName().substring(0, f.getName().length() - 5));
         return out;
+    }
+
+    private File lastFile() { return new File(dir, "last.txt"); }
+
+    private void setActive(String name) {
+        active = name;
+        try {
+            if (!dir.isDirectory() && !dir.mkdirs()) return;
+            OutputStream out = new FileOutputStream(lastFile());
+            try { out.write(name.getBytes(UTF8)); } finally { out.close(); }
+        } catch (IOException e) {
+            log.warn("Cannot remember last config: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Startup: moves 0.2.0 configs from config/custom/ up into config/, then loads the config that
+     * was used last (default when none).
+     */
+    public Result startup() {
+        File custom = new File(dir, "custom");
+        File[] old = custom.listFiles();
+        if (old != null) {
+            for (File f : old) {
+                File to = new File(dir, f.getName());
+                if (f.isFile() && !to.exists() && !f.renameTo(to)) log.warn("Cannot move " + f + " to " + to);
+            }
+            String[] left = custom.list();
+            if (left != null && left.length == 0) custom.delete();
+        }
+        String last = DEFAULT;
+        try {
+            if (lastFile().isFile()) last = normalize(read(lastFile()).trim());
+        } catch (Throwable t) {
+            log.warn("Ignoring last.txt: " + t.getMessage());
+        }
+        if (!file(last).isFile() && !new File(file(last).getPath() + ".bak").isFile()) last = DEFAULT;
+        return load(last);
     }
 
     // ---- snapshot ---------------------------------------------------------------------------
@@ -104,6 +162,7 @@ public final class ConfigManager {
     public Map<String, Object> snapshot() {
         Map<String, Object> root = new LinkedHashMap<String, Object>();
         root.put("format", FORMAT);
+        root.put("clientVersion", com.kindinject.client.Client.VERSION);
         Map<String, Object> mods = new LinkedHashMap<String, Object>();
         for (Module m : modules.all()) {
             Map<String, Object> e = new LinkedHashMap<String, Object>();
@@ -158,10 +217,16 @@ public final class ConfigManager {
 
     // ---- file operations --------------------------------------------------------------------
 
-    public Result save() { return saveTo(defaultFile()); }
+    /** Saves the active config. */
+    public Result save() { return saveTo(file(active)); }
 
-    public Result saveCustom(String name) {
-        try { return saveTo(customFile(name)); } catch (IllegalArgumentException e) { return fail(e.getMessage()); }
+    /** Saves under a name and makes it the active config. */
+    public Result save(String name) {
+        String n;
+        try { n = normalize(name); } catch (IllegalArgumentException e) { return fail(e.getMessage()); }
+        Result r = saveTo(file(n));
+        if (r.ok) setActive(n);
+        return r;
     }
 
     public Result saveTo(File file) {
@@ -185,10 +250,20 @@ public final class ConfigManager {
         }
     }
 
-    public Result load() { return loadFrom(defaultFile()); }
+    /** Loads the active config again. */
+    public Result load() { return load(active); }
 
-    public Result loadCustom(String name) {
-        try { return loadFrom(customFile(name)); } catch (IllegalArgumentException e) { return fail(e.getMessage()); }
+    /** Loads a named config and makes it the active one. A missing config is reported, defaults stay. */
+    public Result load(String name) {
+        String n;
+        try { n = normalize(name); } catch (IllegalArgumentException e) { return fail(e.getMessage()); }
+        File f = file(n);
+        if (!f.isFile() && !new File(f.getPath() + ".bak").isFile() && !n.equals(DEFAULT)) {
+            return fail("Config '" + n + "' not found");
+        }
+        Result r = loadFrom(f);
+        if (r.ok) setActive(n);
+        return r;
     }
 
     /**
@@ -213,6 +288,8 @@ public final class ConfigManager {
             if (bak.isFile()) return loadBackup(file, bak, "unreadable");
             return fail("Config was unreadable and has been reset to defaults");
         }
+        Result outdated = replaceIfOutdated(file, root);
+        if (outdated != null) return outdated;
         List<String> problems = apply(root);
         return new Result(true, problems.isEmpty() ? "Configuration loaded" : "Configuration loaded with " + problems.size() + " problem(s)", problems);
     }
@@ -220,11 +297,41 @@ public final class ConfigManager {
     private Result loadBackup(File file, File bak, String why) {
         try {
             Map<String, Object> root = Json.obj(Json.parse(read(bak)));
+            if (!com.kindinject.client.Client.VERSION.equals(Json.str(root, "clientVersion", null))) {
+                reset();
+                return new Result(true, "Config " + why + " and its backup is from another client version; using defaults", Collections.<String>emptyList());
+            }
             List<String> problems = apply(root);
             return new Result(true, "Config " + why + "; restored the last backup", problems);
         } catch (Throwable t) {
             return fail("Config " + why + " and its backup is unreadable; using defaults");
         }
+    }
+
+    /**
+     * A config written by another client version is not trusted: module ids, settings and defaults
+     * may have changed. It is kept as name.json.outdated-version, defaults are applied and saved.
+     * @return null when the file is from this version
+     */
+    private Result replaceIfOutdated(File file, Map<String, Object> root) {
+        String v = Json.str(root, "clientVersion", null);
+        String current = com.kindinject.client.Client.VERSION;
+        if (current.equals(v)) return null;
+        String from = v == null ? "0.2.0 or older" : v;
+        File kept = new File(file.getPath() + ".outdated-" + (v == null ? "old" : v.replaceAll("[^A-Za-z0-9_.-]", "_")));
+        if (kept.exists()) kept.delete();
+        boolean moved = file.renameTo(kept);
+        File bak = new File(file.getPath() + ".bak");
+        if (bak.isFile()) bak.delete();
+        reset();
+        Result saved = saveTo(file);
+        String msg = "Config " + file.getName() + " was written by client " + from + ", not " + current
+                + "; replaced with defaults" + (moved ? " (old file kept as " + kept.getName() + ")" : "");
+        log.warn(msg);
+        List<String> p = new ArrayList<String>();
+        p.add(msg);
+        if (!saved.ok) p.add(saved.message);
+        return new Result(true, "Old config replaced with defaults", p);
     }
 
     /** Disables every module, restores every setting and keybind, resets all sections. */

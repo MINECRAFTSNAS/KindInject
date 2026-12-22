@@ -26,7 +26,7 @@ public final class ClickGUIManager {
     }
 
     public static final long DEBOUNCE_NANOS = 200_000_000L;
-    public static final String CLIENT_VERSION = "0.2.0";
+    public static final String CLIENT_VERSION = com.kindinject.client.Client.VERSION;
 
     private final ModuleManager modules;
     private final Toasts toasts;
@@ -52,11 +52,8 @@ public final class ClickGUIManager {
 
             public void requestClose() { ClickGUIManager.this.requestClose(); }
 
-            public ConfigManager.Result saveConfig() { ConfigManager c = config; return c == null ? null : c.save(); }
 
-            public ConfigManager.Result loadConfig() { ConfigManager c = config; return c == null ? null : c.load(); }
 
-            public ConfigManager.Result resetConfig() { ConfigManager c = config; return c == null ? null : c.reset(); }
 
             public int guiKey() { return guiKey; }
 
@@ -76,7 +73,7 @@ public final class ClickGUIManager {
     public void setGuiKey(int key) { if (Keys.bindable(key)) guiKey = key; }
     public void setInjectionStatus(String status) { injectionStatus = status; }
 
-    /** Connects Save / Load / Reset and registers the GUI's own config section. */
+    /** Registers the GUI's own config section (theme, position, size, last category, GUI key). */
     public void attachConfig(ConfigManager config) {
         this.config = config;
         config.addSection(gui.configSection());
