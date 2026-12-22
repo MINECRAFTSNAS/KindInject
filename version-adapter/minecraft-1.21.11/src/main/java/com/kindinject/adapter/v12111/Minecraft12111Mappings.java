@@ -25,6 +25,11 @@ public final class Minecraft12111Mappings {
     public static final String DELTA_TRACKER = "net/minecraft/client/DeltaTracker";
     public static final String CHAR_EVENT = "net/minecraft/client/input/CharacterEvent";
     public static final String WINDOW = "com/mojang/blaze3d/platform/Window";
+    public static final String LOCAL_PLAYER = "net/minecraft/client/player/LocalPlayer";
+    public static final String PACKET_LISTENER = "net/minecraft/client/multiplayer/ClientPacketListener";
+    public static final String MUTABLE_COMPONENT = "net/minecraft/network/chat/MutableComponent";
+    public static final String OPTIONS = "net/minecraft/client/Options";
+    public static final String KEY_MAPPING = "net/minecraft/client/KeyMapping";
 
     public static final String M_GET_INSTANCE = MINECRAFT + "#getInstance";
     public static final String M_TICK = MINECRAFT + "#tick";
@@ -64,6 +69,12 @@ public final class Minecraft12111Mappings {
     public static final String M_MOUSE_X = MOUSE_EVENT + "#x";
     public static final String M_MOUSE_Y = MOUSE_EVENT + "#y";
     public static final String M_MOUSE_BUTTON = MOUSE_EVENT + "#button";
+    public static final String F_CONNECTION = LOCAL_PLAYER + "#connection";
+    public static final String M_DISPLAY_CLIENT_MESSAGE = LOCAL_PLAYER + "#displayClientMessage";
+    public static final String M_SEND_CHAT = PACKET_LISTENER + "#sendChat";
+    public static final String F_OPTIONS = MINECRAFT + "#options";
+    public static final String F_KEY_SPRINT = OPTIONS + "#keySprint";
+    public static final String M_SET_DOWN = KEY_MAPPING + "#setDown";
 
     public static MappingTable create() {
         return new MappingTable("official-obf-1.21.11 (Mojang client_mappings)")
@@ -71,6 +82,8 @@ public final class Minecraft12111Mappings {
                 .cls(GUI_GRAPHICS, "gir").cls(FONT, "gio").cls(SCREEN, "gsb").cls(CONTAINER_HANDLER, "gml")
                 .cls(COMPONENT, "yh").cls(KEY_EVENT, "gzb").cls(MOUSE_EVENT, "gzc").cls(DELTA_TRACKER, "gez")
                 .cls(CHAR_EVENT, "gyy").cls(WINDOW, "fyk")
+                .cls(LOCAL_PLAYER, "hnh").cls(PACKET_LISTENER, "hig").cls(MUTABLE_COMPONENT, "yw")
+                .cls(OPTIONS, "gfo").cls(KEY_MAPPING, "gfh")
                 .staticMethod(M_GET_INSTANCE, "gfj", "V", "()Lgfj;")
                 .method(M_TICK, "gfj", "x", "()V")
                 .method(M_SET_SCREEN, "gfj", "a", "(Lgsb;)V")
@@ -108,6 +121,12 @@ public final class Minecraft12111Mappings {
                 .method(M_KEY_KEY, "gzb", "t", "()I")
                 .method(M_MOUSE_X, "gzc", "u", "()D")
                 .method(M_MOUSE_Y, "gzc", "v", "()D")
-                .method(M_MOUSE_BUTTON, "gzc", "t", "()I");
+                .method(M_MOUSE_BUTTON, "gzc", "t", "()I")
+                .field(F_CONNECTION, "hnh", "b", "Lhig;")
+                .method(M_DISPLAY_CLIENT_MESSAGE, "hnh", "a", "(Lyh;Z)V")
+                .method(M_SEND_CHAT, "hig", "c", "(Ljava/lang/String;)V")
+                .field(F_OPTIONS, "gfj", "k", "Lgfo;")
+                .field(F_KEY_SPRINT, "gfo", "y", "Lgfh;")
+                .method(M_SET_DOWN, "gfh", "a", "(Z)V");
     }
 }

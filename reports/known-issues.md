@@ -19,6 +19,9 @@
 | 14 | 背景未做模糊，只用半透明 + 描边 | 视觉 | 按要求降级，不引入 Shader |
 | 15 | 1.8.9 中下拉框、按键绑定、Load/Reset 未在真实游戏截图验证（1.21.11 已验证，代码共享） | 低 | 单元测试覆盖 |
 | 16 | `tools/simulation` 的 ESC 检查在淡出动画结束前读取，1.21.11 显示 screen 仍在 | 仅模拟脚本输出 | 关闭需 180ms 淡出，属预期 |
+| 17 | Sprint 只按住疾跑键；Myau 的 fov-fix 未移植（需要 FOV 计算 Hook） | 疾跑时 FOV 会变宽 | 以后加 Hook |
+| 18 | Sprint 的实际加速未在沙箱测出（软件渲染只有 2–6 fps，走路距离不可靠）；`.bind`、聊天拦截、按键开关已在两个真实版本验证 | 需 Windows 实测 | 用户测试 |
+| 19 | `.bind` 暂不支持鼠标按键 | 只能绑定键盘键 | 以后单独实现 |
 
 - Fixed in 0.2.0: 1.21.11 注入 VerifyError（HUD Hook 在返回处读局部变量）；退出时保存配置 `NoClassDefFoundError`。
 - Fixed in 0.1.1: false "Target JVM refused to load the agent: 0" on Windows when injecting a Java 8 (1.8.9) game. The agent stays loaded in a game where this happened; restart the game before injecting again for a clean run.

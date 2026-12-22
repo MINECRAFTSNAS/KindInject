@@ -19,6 +19,8 @@ KindInject is a Minecraft Java Edition runtime client framework that is **indepe
 | ASM | HookRegistry rejects duplicates; exact class + method name + descriptor match; only the game class loader's targets are touched; original bytes kept (`kindinject/dumps/`); idempotent; on failure the class stays unmodified and the failure is reported |
 | Client core | EventBus (Tick / Render2D / Render3D / Key / World / Player / Input events, all from real hooks), Module / Category / Settings, ModuleManager (registration, lookup, toggling, lifecycle, config save/load, event subscription) |
 | ClickGUI 0.2.0 | Dark purple translucent style: sidebar with five categories, category banner, module cards, Module Info / Client Information and a Config card; 8 setting controls (toggle, slider, integer/decimal input, dropdown, mode selector, color picker, keybind); frame-time animations for toggle, hover, category, open and close; RIGHT SHIFT (rebindable), layered ESC, right-click settings, mouse wheel, drag, resize, module hotkeys; JSON config (`kindinject/config/`, corrupt files recovered); toast notifications; GUI-scale aware. Verified in real 1.8.9 / 1.21.11, screenshots in [docs/screenshots](docs/screenshots) |
+| Commands | Chat commands with the `.` prefix (structure follows Myau, used with permission): `.bind <module> <key>` / `.bind <module> none` / `.bind list`. A `chat` hook on the game's send-chat method (1.8.9 `EntityPlayerSP.sendChatMessage`, 1.21.11 `ClientPacketListener.sendChat`) posts a cancellable `ChatSendEvent`, so command lines never reach the server. Client code reaches the game only through the `GameBridge` interface (chat output, sending chat, sprint key) |
+| Modules | Movement: `Sprint` (holds the sprint key; Myau's fov-fix not ported yet) |
 | Logging | In-game records go through the game's own Log4j (reflectively) into `logs/latest.log` as `[Client] ...`; on failure it falls back to game stdout + `kindinject/logs/agent.log` and reports that to the injector |
 
 ## Support matrix
@@ -72,13 +74,13 @@ About the EXE: a native Windows EXE cannot be produced in the Linux build enviro
 
 ```text
 common/                    handshake protocol, stages, version constants (Java 8)
-adapter-api/               MinecraftAdapter, MappingTable, GameHook/InsertCallHook, HookBridge (Java 8)
-client-core/               Client, EventBus, Module/Category/Settings, ModuleManager (Java 8)
+adapter-api/               MinecraftAdapter, MappingTable, GameHook/InsertCallHook/CancellableHeadHook, HookBridge (Java 8)
+client-core/               Client, EventBus, Module/Category/Settings, ModuleManager, CommandManager, GameBridge, ChatUtil (Java 8)
 clickgui/                  version independent ClickGUI layout/animation/theme (Java 8)
 modules/                   module slots for the five categories + demo modules (Java 8)
 version-adapter/
-  minecraft-1.8.9/         Minecraft189Adapter / Mappings / Hooks / Input / Renderer / ClickGUI
-  minecraft-1.21.11/       Minecraft12111Adapter / Mappings / Hooks / Input / Renderer / ClickGUI
+  minecraft-1.8.9/         Minecraft189Adapter / Mappings / Hooks / Input / Renderer / ClickGUI / GameBridge
+  minecraft-1.21.11/       Minecraft12111Adapter / Mappings / Hooks / Input / Renderer / ClickGUI / GameBridge
 agent/                     AgentMain, AgentBootstrap, HandshakeManager, AgentLogger, instrumentation/*
 injector/                  ui/*, process/*, attach/*, logging/* (Java 21)
 tools/simulation/          simulated runtimes (stub classes, not real Minecraft) + run-sim.sh
@@ -93,7 +95,7 @@ Extend `com.kindinject.client.module.Module`, implement `onEnable/onDisable`, ov
 ## Tests
 
 ```bash
-./gradlew test                                              # 50 unit / bytecode tests
+./gradlew test                                              # 53 unit / bytecode tests
 tools/simulation/run-sim.sh 1.21.11 <JDK21> <JDK21>         # end-to-end on a simulated runtime
 tools/simulation/run-sim.sh 1.8.9   <JDK8>  <JDK21>
 ```

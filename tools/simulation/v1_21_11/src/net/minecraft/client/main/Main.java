@@ -68,6 +68,14 @@ public class Main {
                     Method kp = find(sc.getClass(), "a", Class.forName("gzb"));
                     System.out.println("SIM ESC handled=" + kp.invoke(sc, Class.forName("gzb").getConstructor(int.class).newInstance(256)) + " screen now=" + gfj.getField("x").get(mc));
                     phase = 6;
+                    Object player = Class.forName("hnh").getConstructor().newInstance();
+                    gfj.getField("s").set(mc, player);
+                    Object conn = player.getClass().getField("b").get(player);
+                    Method send = conn.getClass().getMethod("c", String.class);
+                    for (String line : new String[]{".bind Sprint R", ".nope", "hello", "..."}) {
+                        System.out.println("SIM chat input: " + line);
+                        send.invoke(conn, line);
+                    }
                     System.out.println("SIM DONE");
                 }
             }

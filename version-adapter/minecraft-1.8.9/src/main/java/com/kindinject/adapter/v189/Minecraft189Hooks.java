@@ -1,5 +1,6 @@
 package com.kindinject.adapter.v189;
 
+import com.kindinject.adapter.CancellableHeadHook;
 import com.kindinject.adapter.GameHook;
 import com.kindinject.adapter.InsertCallHook;
 import com.kindinject.adapter.MappingTable;
@@ -15,7 +16,7 @@ import java.util.List;
 
 import static com.kindinject.adapter.v189.Minecraft189Mappings.*;
 
-/** The four hooks used on 1.8.9. Each targets one exact runtime method (name + descriptor). */
+/** The hooks used on 1.8.9. Each targets one exact runtime method (name + descriptor). */
 public final class Minecraft189Hooks implements Opcodes {
     private Minecraft189Hooks() {}
 
@@ -54,6 +55,10 @@ public final class Minecraft189Hooks implements Opcodes {
         MappingTable.Entry world = m.get(M_RENDER_WORLD_PASS);
         hooks.add(new InsertCallHook("render3d", world.owner, world.name, world.desc, InsertCallHook.Point.TAIL,
                 InsertCallHook.bridgeCall("onRender3D", "()V")));
+
+        // EntityPlayerSP.sendChatMessage(String): "if (HookBridge.onChatSend(msg)) return;"
+        MappingTable.Entry chat = m.get(M_SEND_CHAT);
+        hooks.add(new CancellableHeadHook("chat", chat.owner, chat.name, chat.desc, "onChatSend"));
         return hooks;
     }
 }

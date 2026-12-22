@@ -73,3 +73,11 @@
 ## Real-game test 2 (sandbox, 2026-12-21, ClickGUI 0.2.0)
 
 真实原版客户端，Linux ARM64 + Xvfb：1.21.11（Java 21.0.13）与 1.8.9（Java 1.8.0_514）均 **INJECTION SUCCESS**，全部阶段 OK，Hook 在 `Render thread` / `Client thread` 触发。1.8.9 的 Java 8 回复按 0.1.1 修复识别为成功。0.1.0 在 1.21.11 上的 render2d VerifyError 已修复。详见 [clickgui-report.md](clickgui-report.md)。
+
+
+## 2026-12-22 命令系统 + Sprint（真实游戏，Linux ARM64，Xvfb）
+
+| 版本 | Hook | `.bind Sprint R` | `.nope` | 普通聊天 `hello` | 按 R 开关 Sprint |
+|---|---|---|---|---|---|
+| 1.8.9（Java 8） | `chat` → `bew.e(String)`（EntityPlayerSP.sendChatMessage） | 本地提示 Bound Sprint to [R]，未发往服务器 | 本地提示 Unknown command | 正常发出 `<KindTest> hello` | 启用 + Toast |
+| 1.21.11（Java 21） | `chat` → `hig.c(String)`（ClientPacketListener.sendChat） | 同上 | 同上 | 同上 | 启用 + Toast |

@@ -19,6 +19,8 @@ KindInject 是一个**独立于 Forge/Fabric** 的 Minecraft Java 版运行时�
 | ASM | HookRegistry 防重复；按类名 + 方法名 + 描述符精确匹配；仅处理游戏 ClassLoader 的目标类；保存原始字节码（`kindinject/dumps/`）；幂等；失败时类保持原样并报告 |
 | Client Core | EventBus（Tick / Render2D / Render3D / Key / World / Player / Input 事件均来自真实 Hook）、Module / Category / Settings、ModuleManager（注册、查询、开关、生命周期、配置保存读取、事件订阅） |
 | ClickGUI 0.2.0 | 紫黑半透明风格：侧栏五分类 + 分类横幅 + 模块卡片 + Module Info / Client Information + Config 卡片；8 种设置控件（开关、滑块、整数/小数输入、下拉、模式、取色器、按键）；按真实帧时间的开关/悬停/分类/打开关闭动画；右 Shift（可改）、ESC 逐层返回、右键设置、滚轮、拖动、改大小、模块快捷键；JSON 配置（`kindinject/config/`，损坏自动恢复）；Toast 通知；按 GUI Scale 自适应。已在真实 1.8.9 / 1.21.11 中验证，截图见 [docs/screenshots](docs/screenshots) |
+| 命令 | `.` 前缀聊天命令（结构参照 Myau，已获授权）：`.bind <模块> <按键>` / `.bind <模块> none` / `.bind list`。在游戏发送聊天的方法上加 `chat` Hook（1.8.9 `EntityPlayerSP.sendChatMessage`，1.21.11 `ClientPacketListener.sendChat`），发出可取消的 `ChatSendEvent`，命令不会发到服务器。客户端代码只通过 `GameBridge` 接口访问游戏（本地聊天提示、发送聊天、疾跑键） |
+| 模块 | Movement：`Sprint`（按住疾跑键；Myau 的 fov-fix 暂未移植） |
 | 日志 | 游戏内日志通过游戏自己的 Log4j（反射）写入 `logs/latest.log`，格式 `[Client] ...`；失败时回退到游戏 stdout + `kindinject/logs/agent.log` 并在 Injector 中报告 |
 
 ## 支持矩阵
@@ -72,13 +74,13 @@ java -jar MinecraftInjector.jar --inject <pid> [--agent path/to/MinecraftClientA
 
 ```text
 common/                    握手协议、阶段、版本常量（Java 8）
-adapter-api/               MinecraftAdapter、MappingTable、GameHook/InsertCallHook、HookBridge（Java 8）
-client-core/               Client、EventBus、Module/Category/Settings、ModuleManager（Java 8）
+adapter-api/               MinecraftAdapter、MappingTable、GameHook/InsertCallHook/CancellableHeadHook、HookBridge（Java 8）
+client-core/               Client、EventBus、Module/Category/Settings、ModuleManager、CommandManager、GameBridge、ChatUtil（Java 8）
 clickgui/                  与版本无关的 ClickGUI 布局/动画/主题（Java 8）
 modules/                   五个分类的模块槽 + Demo 模块（Java 8）
 version-adapter/
-  minecraft-1.8.9/         Minecraft189Adapter / Mappings / Hooks / Input / Renderer / ClickGUI
-  minecraft-1.21.11/       Minecraft12111Adapter / Mappings / Hooks / Input / Renderer / ClickGUI
+  minecraft-1.8.9/         Minecraft189Adapter / Mappings / Hooks / Input / Renderer / ClickGUI / GameBridge
+  minecraft-1.21.11/       Minecraft12111Adapter / Mappings / Hooks / Input / Renderer / ClickGUI / GameBridge
 agent/                     AgentMain、AgentBootstrap、HandshakeManager、AgentLogger、instrumentation/*
 injector/                  ui/*、process/*、attach/*、logging/*（Java 21）
 tools/simulation/          模拟运行时（桩类，非真实 Minecraft）+ run-sim.sh
@@ -93,7 +95,7 @@ scripts/                   启动脚本与 EXE 打包脚本
 ## 测试
 
 ```bash
-./gradlew test                                              # 50 个单元/字节码测试
+./gradlew test                                              # 53 个单元/字节码测试
 tools/simulation/run-sim.sh 1.21.11 <JDK21> <JDK21>         # 模拟运行时端到端
 tools/simulation/run-sim.sh 1.8.9   <JDK8>  <JDK21>
 ```

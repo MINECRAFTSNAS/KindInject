@@ -1,5 +1,6 @@
 package com.kindinject.adapter.v12111;
 
+import com.kindinject.adapter.CancellableHeadHook;
 import com.kindinject.adapter.GameHook;
 import com.kindinject.adapter.InsertCallHook;
 import com.kindinject.adapter.MappingTable;
@@ -57,6 +58,11 @@ public final class Minecraft12111Hooks implements Opcodes {
         MappingTable.Entry level = m.get(M_RENDER_LEVEL);
         hooks.add(new InsertCallHook("render3d", level.owner, level.name, level.desc, InsertCallHook.Point.TAIL,
                 InsertCallHook.bridgeCall("onRender3D", "()V")));
+
+        // ClientPacketListener.sendChat(String): "if (HookBridge.onChatSend(msg)) return;"
+        // ChatScreen sends every non-"/" line through here, so ".bind ..." never leaves the client.
+        MappingTable.Entry chat = m.get(M_SEND_CHAT);
+        hooks.add(new CancellableHeadHook("chat", chat.owner, chat.name, chat.desc, "onChatSend"));
         return hooks;
     }
 }

@@ -145,6 +145,7 @@ public final class AgentBootstrap {
             report(Stage.COMPLETE, StageResult.FAIL, "Stopped at adapter initialization");
             return;
         }
+        client.setGameBridge(adapter.gameBridge());
         report(Stage.ADAPTER_INITIALIZED, StageResult.OK, adapter.describeEnvironment() + "; " + adapter.mappings().all().size() + " mappings verified");
         log.info("Minecraft Adapter loaded.");
 

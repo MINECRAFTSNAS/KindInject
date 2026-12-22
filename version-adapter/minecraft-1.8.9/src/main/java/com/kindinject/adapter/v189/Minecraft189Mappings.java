@@ -21,6 +21,8 @@ public final class Minecraft189Mappings {
     public static final String PLAYER_SP = "net/minecraft/client/entity/EntityPlayerSP";
     public static final String CHAT_TEXT = "net/minecraft/util/ChatComponentText";
     public static final String CHAT_COMP = "net/minecraft/util/IChatComponent";
+    public static final String GAME_SETTINGS = "net/minecraft/client/settings/GameSettings";
+    public static final String KEY_BINDING = "net/minecraft/client/settings/KeyBinding";
 
     public static final String M_GET_MINECRAFT = MINECRAFT + "#getMinecraft";
     public static final String M_RUN_TICK = MINECRAFT + "#runTick";
@@ -62,6 +64,9 @@ public final class Minecraft189Mappings {
     public static final String M_ADD_CHAT = PLAYER_SP + "#addChatMessage";
     public static final String M_SEND_CHAT = PLAYER_SP + "#sendChatMessage";
     public static final String M_CHAT_TEXT_INIT = CHAT_TEXT + "#<init>";
+    public static final String F_GAME_SETTINGS = MINECRAFT + "#gameSettings";
+    public static final String F_KEY_SPRINT = GAME_SETTINGS + "#keyBindSprint";
+    public static final String F_KEY_PRESSED = KEY_BINDING + "#pressed";
 
     public static MappingTable create() {
         return new MappingTable("notch-1.8.9 (MCP stable_22)")
@@ -76,6 +81,8 @@ public final class Minecraft189Mappings {
                 .cls(PLAYER_SP, "bew")
                 .cls(CHAT_TEXT, "fa")
                 .cls(CHAT_COMP, "eu")
+                .cls(GAME_SETTINGS, "avh")
+                .cls(KEY_BINDING, "avb")
                 .staticMethod(M_GET_MINECRAFT, "ave", "A", "()Lave;")
                 .method(M_RUN_TICK, "ave", "s", "()V")
                 .method(M_DISPATCH_KEYPRESSES, "ave", "Z", "()V")
@@ -115,6 +122,9 @@ public final class Minecraft189Mappings {
                 .method(M_SCREEN_PAUSES, "axu", "d", "()Z")
                 .method(M_ADD_CHAT, "bew", "a", "(Leu;)V")
                 .method(M_SEND_CHAT, "bew", "e", "(Ljava/lang/String;)V")
-                .method(M_CHAT_TEXT_INIT, "fa", "<init>", "(Ljava/lang/String;)V");
+                .method(M_CHAT_TEXT_INIT, "fa", "<init>", "(Ljava/lang/String;)V")
+                .field(F_GAME_SETTINGS, "ave", "t", "Lavh;")
+                .field(F_KEY_SPRINT, "avh", "ae", "Lavb;")
+                .field(F_KEY_PRESSED, "avb", "h", "Z");
     }
 }

@@ -3,6 +3,7 @@ public class gfj {
     public gsb x;
     public hnh s;
     public hif r;
+    public gfo k = new gfo();
     public gio g = new gio();
     final giq gui = new giq();
     final gfi kb = new gfi();

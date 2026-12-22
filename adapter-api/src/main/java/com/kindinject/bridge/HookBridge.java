@@ -86,6 +86,16 @@ public final class HookBridge {
         if (l != null) try { l.onRender3D(); } catch (Throwable t) { fail("render3d", t); }
     }
 
+    /**
+     * Called at the head of the game's "send chat line" method.
+     * @return true when the client consumed the line and the game must not send it
+     */
+    public static boolean onChatSend(String message) {
+        HookListener l = enter("chat");
+        if (l != null) try { return l.onChatSend(message); } catch (Throwable t) { fail("chat", t); }
+        return false;
+    }
+
     // ---- generated ClickGUI screen callbacks ----------------------------------------------
 
     public static void screenRender(Object screen, Object graphics, int mx, int my, float pt) {

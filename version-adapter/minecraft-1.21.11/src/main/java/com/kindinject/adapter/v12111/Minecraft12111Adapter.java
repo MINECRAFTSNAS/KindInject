@@ -8,6 +8,7 @@ import com.kindinject.adapter.MinecraftAdapter;
 import com.kindinject.adapter.Reflect;
 import com.kindinject.clickgui.ClickGUIManager;
 import com.kindinject.clickgui.GuiRenderer;
+import com.kindinject.client.game.GameBridge;
 import com.kindinject.common.GameVersion;
 
 import java.lang.reflect.Field;
@@ -24,6 +25,7 @@ public final class Minecraft12111Adapter implements MinecraftAdapter {
     private Field screen, player, level;
     private Minecraft12111Renderer renderer;
     private Minecraft12111Input input;
+    private GameBridge gameBridge;
     private volatile Minecraft12111ClickGUI clickGui;
 
     public Minecraft12111Adapter(AdapterContext ctx) { this.ctx = ctx; }
@@ -46,9 +48,12 @@ public final class Minecraft12111Adapter implements MinecraftAdapter {
         player = mappings.resolveField(cl, F_PLAYER);
         level = mappings.resolveField(cl, F_LEVEL);
         renderer = new Minecraft12111Renderer(cl, mappings, minecraft);
+        gameBridge = new Minecraft12111GameBridge(cl, mappings, minecraft);
         input = new Minecraft12111Input(mappings.resolveClass(cl, KEY_EVENT), mappings.resolveMethod(cl, M_KEY_KEY));
         return true;
     }
+
+    public GameBridge gameBridge() { return gameBridge; }
 
     public boolean isInGame() { return Reflect.get(player, minecraft) != null && Reflect.get(level, minecraft) != null; }
 

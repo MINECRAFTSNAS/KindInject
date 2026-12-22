@@ -5,6 +5,7 @@ import com.kindinject.bridge.HookListener;
 import com.kindinject.clickgui.ClickGUIManager;
 import com.kindinject.clickgui.GuiRenderer;
 import com.kindinject.client.Client;
+import com.kindinject.client.event.ChatSendEvent;
 import com.kindinject.client.event.KeyEvent;
 import com.kindinject.client.event.Render2DEvent;
 import com.kindinject.client.event.Render3DEvent;
@@ -85,6 +86,11 @@ public final class ClientHookListener implements HookListener {
     public void onRender3D() {
         if (!client.isRunning()) return;
         client.eventBus().post(new Render3DEvent());
+    }
+
+    public boolean onChatSend(String message) {
+        if (!client.isRunning() || message == null) return false;
+        return client.eventBus().post(new ChatSendEvent(message)).isCancelled();
     }
 
     public void screenRender(Object screen, Object graphics, int mouseX, int mouseY, float partialTicks) {

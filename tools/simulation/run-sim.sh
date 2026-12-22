@@ -26,5 +26,5 @@ cd "$DIR/game"; rm -rf kindinject logs sim.go
 PID=$!; trap 'kill $PID 2>/dev/null || true' EXIT; sleep 2
 "$IJDK/bin/java" -jar "$ROOT/build/injector/MinecraftInjector.jar" --agent "$ROOT/build/agent/MinecraftClientAgent.jar" --inject "$PID" | grep -E "^STAGE|^RESULT|legacy" || true
 touch sim.go; sleep 6
-grep -E "SIM|\[Client\]" "$DIR/game.out"
+grep -E "SIM|\[Sim\]|\[Client\]" "$DIR/game.out"
 echo "--- [Client] lines in simulated logs/latest.log: $(grep -c '\[Client\]' logs/latest.log)"

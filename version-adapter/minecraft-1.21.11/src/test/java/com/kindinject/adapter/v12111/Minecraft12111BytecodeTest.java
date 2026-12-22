@@ -84,7 +84,7 @@ class Minecraft12111BytecodeTest implements Opcodes {
     @Test
     void hooksTransformRealClassesIntoValidBytecode() throws Exception {
         List<GameHook> hooks = Minecraft12111Hooks.create(table);
-        assertEquals(5, hooks.size());
+        assertEquals(6, hooks.size());
         for (GameHook h : hooks) {
             assertTrue(h.validate());
             byte[] original = TestJars.classBytes(jar, h.getTargetClass());

@@ -2,6 +2,7 @@ package com.kindinject.adapter;
 
 import com.kindinject.clickgui.ClickGUIManager;
 import com.kindinject.clickgui.GuiRenderer;
+import com.kindinject.client.game.GameBridge;
 import com.kindinject.common.GameVersion;
 
 /** Version specific integration with a running Minecraft client. */
@@ -14,6 +15,9 @@ public interface MinecraftAdapter {
 
     /** Resolves reflective handles. Must not touch game state that requires the main thread. */
     boolean initialize();
+
+    /** Chat and key access for client code; valid after {@link #initialize()}. */
+    GameBridge gameBridge();
 
     /** True when a world and player are loaded. Main thread only. */
     boolean isInGame();

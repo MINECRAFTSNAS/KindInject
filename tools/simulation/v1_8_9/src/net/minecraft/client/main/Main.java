@@ -46,6 +46,13 @@ public class Main {
                     push.invoke(null, 1); phase = 6;
                 } else if (phase == 6 && e > 3500) {
                     System.out.println("SIM after ESC screen=" + ave.getField("m").get(mc));
+                    Object player = Class.forName("bew").newInstance();
+                    ave.getField("h").set(mc, player);
+                    Method send = player.getClass().getMethod("e", String.class);
+                    for (String line : new String[]{".bind Sprint R", ".nope", "hello", "..."}) {
+                        System.out.println("SIM chat input: " + line);
+                        send.invoke(player, line);
+                    }
                     System.out.println("SIM DONE"); phase = 7;
                 }
             }
