@@ -1,7 +1,9 @@
 package com.kindinject.client;
 
+import com.kindinject.client.command.CommandManager;
 import com.kindinject.client.config.ConfigManager;
 import com.kindinject.client.event.Event;
+import com.kindinject.client.game.GameBridge;
 import com.kindinject.client.module.Module;
 import com.kindinject.client.module.ModuleManager;
 
@@ -16,6 +18,8 @@ public final class Client {
     private final EventBus eventBus;
     private final ModuleManager moduleManager;
     private final ConfigManager config;
+    private final CommandManager commandManager = new CommandManager();
+    private volatile GameBridge gameBridge;
     private volatile boolean running;
 
     private Client(ClientContext context) {
@@ -53,6 +57,10 @@ public final class Client {
     public EventBus eventBus() { return eventBus; }
     public ModuleManager modules() { return moduleManager; }
     public ConfigManager config() { return config; }
+    public CommandManager commands() { return commandManager; }
+    /** Set once by the version adapter at startup; null until then. */
+    public GameBridge gameBridge() { return gameBridge; }
+    public void setGameBridge(GameBridge bridge) { this.gameBridge = bridge; }
     public boolean isRunning() { return running; }
 
     /** Stops event dispatch and disables modules. The agent itself stays loaded (JVM limitation). */

@@ -93,7 +93,7 @@ Extend `com.kindinject.client.module.Module`, implement `onEnable/onDisable`, ov
 ## Tests
 
 ```bash
-./gradlew test                                              # 45 unit / bytecode tests
+./gradlew test                                              # 50 unit / bytecode tests
 tools/simulation/run-sim.sh 1.21.11 <JDK21> <JDK21>         # end-to-end on a simulated runtime
 tools/simulation/run-sim.sh 1.8.9   <JDK8>  <JDK21>
 ```

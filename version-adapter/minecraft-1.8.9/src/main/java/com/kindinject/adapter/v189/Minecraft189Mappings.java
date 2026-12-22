@@ -19,11 +19,9 @@ public final class Minecraft189Mappings {
     public static final String ENTITY_RENDERER = "net/minecraft/client/renderer/EntityRenderer";
     public static final String GL_STATE = "net/minecraft/client/renderer/GlStateManager";
     public static final String PLAYER_SP = "net/minecraft/client/entity/EntityPlayerSP";
-    public static final String CHAT_TEXT = "net/mminecraft/util/ChatComponentText";
+    public static final String CHAT_TEXT = "net/minecraft/util/ChatComponentText";
     public static final String CHAT_COMP = "net/minecraft/util/IChatComponent";
 
-    public static final String M_ADD_CHAT  = PLAYER_SP + "#addChatMessage";
-    public static final String M_SEND_CHAT = PLAYER_SP + "#sendChatMessage";
     public static final String M_GET_MINECRAFT = MINECRAFT + "#getMinecraft";
     public static final String M_RUN_TICK = MINECRAFT + "#runTick";
     public static final String M_DISPATCH_KEYPRESSES = MINECRAFT + "#dispatchKeypresses";
@@ -61,6 +59,9 @@ public final class Minecraft189Mappings {
     public static final String M_SCREEN_KEY = GUI_SCREEN + "#keyTyped";
     public static final String M_SCREEN_CLOSED = GUI_SCREEN + "#onGuiClosed";
     public static final String M_SCREEN_PAUSES = GUI_SCREEN + "#doesGuiPauseGame";
+    public static final String M_ADD_CHAT = PLAYER_SP + "#addChatMessage";
+    public static final String M_SEND_CHAT = PLAYER_SP + "#sendChatMessage";
+    public static final String M_CHAT_TEXT_INIT = CHAT_TEXT + "#<init>";
 
     public static MappingTable create() {
         return new MappingTable("notch-1.8.9 (MCP stable_22)")
@@ -72,6 +73,9 @@ public final class Minecraft189Mappings {
                 .cls(SCALED_RES, "avr")
                 .cls(ENTITY_RENDERER, "bfk")
                 .cls(GL_STATE, "bfl")
+                .cls(PLAYER_SP, "bew")
+                .cls(CHAT_TEXT, "fa")
+                .cls(CHAT_COMP, "eu")
                 .staticMethod(M_GET_MINECRAFT, "ave", "A", "()Lave;")
                 .method(M_RUN_TICK, "ave", "s", "()V")
                 .method(M_DISPATCH_KEYPRESSES, "ave", "Z", "()V")
@@ -108,6 +112,9 @@ public final class Minecraft189Mappings {
                 .method(M_SCREEN_DRAG, "axu", "a", "(IIIJ)V")
                 .method(M_SCREEN_KEY, "axu", "a", "(CI)V")
                 .method(M_SCREEN_CLOSED, "axu", "m", "()V")
-                .method(M_SCREEN_PAUSES, "axu", "d", "()Z");
+                .method(M_SCREEN_PAUSES, "axu", "d", "()Z")
+                .method(M_ADD_CHAT, "bew", "a", "(Leu;)V")
+                .method(M_SEND_CHAT, "bew", "e", "(Ljava/lang/String;)V")
+                .method(M_CHAT_TEXT_INIT, "fa", "<init>", "(Ljava/lang/String;)V");
     }
 }

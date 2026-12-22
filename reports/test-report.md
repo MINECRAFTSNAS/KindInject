@@ -1,6 +1,6 @@
 # 测试报告 / Test Report
 
-`./gradlew test`：**45 个测试，全部通过，0 跳过**（真实客户端 JAR 位于 `../mc/`）。
+`./gradlew test`：**50 个测试，全部通过，0 跳过**（真实客户端 JAR 位于 `../mc/`）。
 
 | 模块 | 测试类 | 数量 | 覆盖 |
 |---|---|---|---|
@@ -8,6 +8,7 @@
 | adapter-api | InsertCallHookTest | 3 | 精确描述符匹配、幂等、错误类/方法、非法定义 |
 | adapter-api | MappingTableTest | 1 | 对照运行中类校验（含构造器）、重复与缺失映射 |
 | client-core | EventBusTest | 1 | 按类型分发、监听器异常隔离、关闭后不再分发 |
+| client-core | CommandManagerTest | 5 | `.` 命令按名称/别名（忽略大小写）分发、普通聊天不拦截、未知/空/用法错误只在本地提示、重名拒绝、`&` 颜色码转换（用假 GameBridge，不需要游戏） |
 | modules | ClickGuiFlowTest | 12 | 分类元数据、开关动画时序与防抖、6 种分辨率 × GUI Scale 布局、分类/卡片/开关/信息栏/拖动、滚轮滚动与裁剪、全部 8 种设置控件、GUI 键与模块键位、JSON 保存/读取/重置/损坏恢复/自定义配置、HUD Toast、事件只发给启用模块、旧配置导入 |
 | injector | RuntimeDetectorTest | 6 | 1.8.9/1.21.11 识别、仅凭名称不认定、版本/Loader/Java 不符、Token 脱敏、Java 版本解析 |
 | injector | LegacyReplyTest | 3 | Java 8 目标的 “0” 回复识别 |

@@ -93,7 +93,7 @@ scripts/                   启动脚本与 EXE 打包脚本
 ## 测试
 
 ```bash
-./gradlew test                                              # 45 个单元/字节码测试
+./gradlew test                                              # 50 个单元/字节码测试
 tools/simulation/run-sim.sh 1.21.11 <JDK21> <JDK21>         # 模拟运行时端到端
 tools/simulation/run-sim.sh 1.8.9   <JDK8>  <JDK21>
 ```

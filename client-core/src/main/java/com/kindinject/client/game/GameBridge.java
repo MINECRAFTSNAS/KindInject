@@ -1,7 +1,16 @@
 package com.kindinject.client.game;
 
-public class GameBridge {
-    boolean isWorld();
+/**
+ * Everything client-core needs from the game, as plain Java types.
+ * Each version adapter implements it once (1.8.9 and 1.21.11); client-core never imports net.minecraft.
+ */
+public interface GameBridge {
+    /** True while a player is in a world (thePlayer != null). */
+    boolean isInWorld();
+
+    /** Shows a line in the local chat only; nothing is sent to the server. */
     void printChat(String text);
+
+    /** Sends a chat line to the server as the player. */
     void sendChat(String text);
 }

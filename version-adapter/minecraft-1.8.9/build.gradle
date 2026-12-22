@@ -6,5 +6,4 @@ dependencies {
     testImplementation project(':adapter-api').sourceSets.test.output
     testImplementation "org.ow2.asm:asm-util:${asmVersion}"
     testImplementation "org.ow2.asm:asm-analysis:${asmVersion}"
-
 }
