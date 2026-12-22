@@ -18,7 +18,12 @@ public final class Minecraft189Mappings {
     public static final String SCALED_RES = "net/minecraft/client/gui/ScaledResolution";
     public static final String ENTITY_RENDERER = "net/minecraft/client/renderer/EntityRenderer";
     public static final String GL_STATE = "net/minecraft/client/renderer/GlStateManager";
+    public static final String PLAYER_SP = "net/minecraft/client/entity/EntityPlayerSP";
+    public static final String CHAT_TEXT = "net/mminecraft/util/ChatComponentText";
+    public static final String CHAT_COMP = "net/minecraft/util/IChatComponent";
 
+    public static final String M_ADD_CHAT  = PLAYER_SP + "#addChatMessage";
+    public static final String M_SEND_CHAT = PLAYER_SP + "#sendChatMessage";
     public static final String M_GET_MINECRAFT = MINECRAFT + "#getMinecraft";
     public static final String M_RUN_TICK = MINECRAFT + "#runTick";
     public static final String M_DISPATCH_KEYPRESSES = MINECRAFT + "#dispatchKeypresses";
