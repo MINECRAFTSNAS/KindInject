@@ -4,7 +4,7 @@ import com.kindinject.client.command.Command;
 import com.kindinject.client.command.CommandManager;
 import com.kindinject.client.event.ChatSendEvent;
 import com.kindinject.client.game.GameBridge;
-import com.kindinject.client.util.ChatColors;
+import com.kindinject.client.enums.ChatColors;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

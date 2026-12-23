@@ -1,6 +1,7 @@
 package com.kindinject.client.util;
 
 import com.kindinject.client.Client;
+import com.kindinject.client.enums.ChatColors;
 import com.kindinject.client.game.GameBridge;
 
 /** Chat output for client code. Goes through GameBridge, so it works on every game version. */

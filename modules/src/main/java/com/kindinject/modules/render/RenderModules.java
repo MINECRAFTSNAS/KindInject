@@ -19,6 +19,7 @@ public final class RenderModules {
         List<Module> list = new ArrayList<Module>();
         list.add(new DemoModule(Category.RENDER, log));
         list.add(new WatermarkModule(versionLabel));
+        list.add(new HUD());
         return list;
     }
 }

@@ -1,4 +1,4 @@
-package com.kindinject.client.util;
+package com.kindinject.client.enums;
 
 public enum ChatColors {
     BLACK('0', -16777216),
