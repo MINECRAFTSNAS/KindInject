@@ -91,4 +91,31 @@ public final class MappingFiles {
             }
         }
     }
+
+    /** joined.srg read from the obfuscated side: what Forge 1.8.9 calls each obfuscated name at runtime. */
+    public static final class SrgRuntime {
+        /** notch class -> MCP class name (Forge's runtime class name). */
+        public final Map<String, String> classes = new HashMap<String, String>();
+        /** "notchOwner name notchDesc" -> SRG method name; "notchOwner name" -> SRG field name. */
+        public final Map<String, String> members = new HashMap<String, String>();
+
+        public static SrgRuntime read(Reader joinedSrg) throws IOException {
+            SrgRuntime s = new SrgRuntime();
+            BufferedReader r = new BufferedReader(joinedSrg);
+            String line;
+            while ((line = r.readLine()) != null) {
+                String[] p = line.split(" ");
+                if (line.startsWith("CL: ")) {
+                    s.classes.put(p[1], p[2]);
+                } else if (line.startsWith("FD: ")) {
+                    int i = p[1].lastIndexOf('/');
+                    s.members.put(p[1].substring(0, i) + " " + p[1].substring(i + 1), p[2].substring(p[2].lastIndexOf('/') + 1));
+                } else if (line.startsWith("MD: ")) {
+                    int i = p[1].lastIndexOf('/');
+                    s.members.put(p[1].substring(0, i) + " " + p[1].substring(i + 1) + " " + p[2], p[3].substring(p[3].lastIndexOf('/') + 1));
+                }
+            }
+            return s;
+        }
+    }
 }

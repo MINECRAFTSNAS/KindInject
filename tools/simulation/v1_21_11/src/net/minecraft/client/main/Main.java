@@ -21,7 +21,7 @@ public class Main {
             gfj.getMethod("x").invoke(mc);
             Object g = girC.getDeclaredConstructor().newInstance();
             call(mc, "gr", "b", gez);
-            Object guiObj = field(mc, "gui");
+            Object guiObj = field(mc, "j");
             Method r = guiObj.getClass().getMethod("a", girC, gez.getClass()); r.setAccessible(true); r.invoke(guiObj, g, gez);
             Object screen = gfj.getField("x").get(mc);
             if (screen != null) {

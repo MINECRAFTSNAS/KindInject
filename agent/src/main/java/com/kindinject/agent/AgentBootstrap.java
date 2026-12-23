@@ -1,6 +1,7 @@
 package com.kindinject.agent;
 
 import com.kindinject.adapter.AdapterContext;
+import com.kindinject.adapter.ModuleAccess;
 import com.kindinject.adapter.MinecraftAdapter;
 import com.kindinject.adapter.v12111.Minecraft12111Adapter;
 import com.kindinject.adapter.v189.Minecraft189Adapter;
@@ -97,7 +98,7 @@ public final class AgentBootstrap {
             return;
         }
         ClassLoader gameLoader = d.minecraftClass.getClassLoader();
-        report(Stage.VERSION_DETECTED, StageResult.OK, "Minecraft " + d.version.id() + " (" + d.loader + "), "
+        report(Stage.VERSION_DETECTED, StageResult.OK, "Minecraft " + d.version.id() + " (" + d.loader + ", " + d.names.label() + " names), "
                 + d.evidence + ", game class loader " + (gameLoader == null ? "bootstrap" : gameLoader.getClass().getName()));
 
         // ---- game log bridge --------------------------------------------------------------------
@@ -118,7 +119,9 @@ public final class AgentBootstrap {
 
         // ---- adapter ----------------------------------------------------------------------------
         HookRegistry registry = new HookRegistry();
-        AdapterContext actx = new AdapterContext(inst, registry, log, d.minecraftClass);
+        AdapterContext actx = new AdapterContext(inst, registry, log, d.minecraftClass, d.names, d.loader);
+        String moduleNote = ModuleAccess.open(inst, d.minecraftClass, HookBridge.class, AgentBootstrap.class);
+        if (moduleNote != null) log.info("Game module: " + moduleNote);
         MinecraftAdapter adapter = d.version == GameVersion.V1_8_9 ? new Minecraft189Adapter(actx) : new Minecraft12111Adapter(actx);
         if (!adapter.detect()) {
             List<String> problems = adapter.mappings().verify(gameLoader);

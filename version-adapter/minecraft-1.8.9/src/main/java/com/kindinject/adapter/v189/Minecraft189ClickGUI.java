@@ -31,11 +31,17 @@ public final class Minecraft189ClickGUI implements ClickGUIManager.ScreenHost, O
     private final Class<?> screenClass;
 
     public Minecraft189ClickGUI(ClassLoader gameLoader, ClassLoader agentLoader, MappingTable m, Object minecraft) {
+        this(gameLoader, agentLoader, m, minecraft, null);
+    }
+
+    public Minecraft189ClickGUI(ClassLoader gameLoader, ClassLoader agentLoader, MappingTable m, Object minecraft, java.lang.instrument.Instrumentation inst) {
         this.minecraft = minecraft;
         this.displayGuiScreen = m.resolveMethod(gameLoader, M_DISPLAY_GUI_SCREEN);
         this.currentScreen = m.resolveField(gameLoader, F_CURRENT_SCREEN);
         byte[] bytes = generate(m);
         GeneratedClassLoader gl = new GeneratedClassLoader(gameLoader, agentLoader);
+        // Forge/NeoForge: Minecraft lives in a named module; let the generated screen extend its Screen class
+        if (inst != null) com.kindinject.adapter.ModuleAccess.open(inst, minecraft.getClass(), gl);
         this.screenClass = gl.define(GENERATED_NAME.replace('/', '.'), bytes);
     }
 

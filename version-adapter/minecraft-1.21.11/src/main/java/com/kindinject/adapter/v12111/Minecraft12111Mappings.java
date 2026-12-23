@@ -1,12 +1,13 @@
 package com.kindinject.adapter.v12111;
 
 import com.kindinject.adapter.MappingTable;
+import com.kindinject.adapter.RuntimeNames;
 
 /**
  * Mojang (official) names -> obfuscated runtime names of the vanilla 1.21.11 client jar.
  * Taken from Mojang's client_mappings.txt for 1.21.11 and cross-checked in tests; verified again
- * against the live game before any hook is installed. Fabric (intermediary) and NeoForge/Forge
- * (Mojang names at runtime) use different runtime names and are rejected by detection.
+ * against the live game before any hook is installed. Forge/NeoForge use Mojang names at runtime
+ * (see {@link #create(RuntimeNames)}); Fabric (intermediary names) is rejected by detection.
  */
 public final class Minecraft12111Mappings {
     private Minecraft12111Mappings() {}
@@ -38,6 +39,7 @@ public final class Minecraft12111Mappings {
     public static final String F_PLAYER = MINECRAFT + "#player";
     public static final String F_LEVEL = MINECRAFT + "#level";
     public static final String F_FONT = MINECRAFT + "#font";
+    public static final String F_GUI = MINECRAFT + "#gui";
     public static final String M_KEY_PRESS = KEYBOARD + "#keyPress";
     public static final String M_GUI_RENDER = GUI + "#render";
     public static final String M_RENDER_LEVEL = GAME_RENDERER + "#renderLevel";
@@ -76,6 +78,19 @@ public final class Minecraft12111Mappings {
     public static final String F_KEY_SPRINT = OPTIONS + "#keySprint";
     public static final String M_SET_DOWN = KEY_MAPPING + "#setDown";
 
+    public static final String OVERLAY_NAMESPACE = "official-1.21.11 (Forge/NeoForge: Mojang names)";
+    public static final String OVERLAY_RESOURCE = "/kindinject/mappings/1.21.11-mojang.tsv";
+
+    /**
+     * The table for the names this game runs with. Obfuscated: the table below. Forge 1.21.11 runs with Mojang names:
+     * the bundled overlay generated from the official mapping files (see the mapping tests).
+     */
+    public static MappingTable create(RuntimeNames names) {
+        if (names == null || names == RuntimeNames.OBFUSCATED) return create();
+        if (names != RuntimeNames.MOJANG) throw new IllegalArgumentException("Minecraft 1.21.11 does not run with " + names.label() + " names");
+        return MappingTable.overlayResource(create(), OVERLAY_NAMESPACE, Minecraft12111Mappings.class, OVERLAY_RESOURCE);
+    }
+
     public static MappingTable create() {
         return new MappingTable("official-obf-1.21.11 (Mojang client_mappings)")
                 .cls(MINECRAFT, "gfj").cls(KEYBOARD, "gfi").cls(GUI, "giq").cls(GAME_RENDERER, "hob")
@@ -91,6 +106,7 @@ public final class Minecraft12111Mappings {
                 .field(F_PLAYER, "gfj", "s", "Lhnh;")
                 .field(F_LEVEL, "gfj", "r", "Lhif;")
                 .field(F_FONT, "gfj", "g", "Lgio;")
+                .field(F_GUI, "gfj", "j", "Lgiq;")
                 .method(M_KEY_PRESS, "gfi", "a", "(JILgzb;)V")
                 .method(M_GUI_RENDER, "giq", "a", "(Lgir;Lgez;)V")
                 .method(M_RENDER_LEVEL, "hob", "b", "(Lgez;)V")

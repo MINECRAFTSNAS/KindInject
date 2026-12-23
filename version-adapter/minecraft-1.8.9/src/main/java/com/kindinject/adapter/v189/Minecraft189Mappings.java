@@ -1,6 +1,7 @@
 package com.kindinject.adapter.v189;
 
 import com.kindinject.adapter.MappingTable;
+import com.kindinject.adapter.RuntimeNames;
 
 /**
  * MCP (stable_22) names -> Notch runtime names of the vanilla 1.8.9 client jar.
@@ -32,6 +33,7 @@ public final class Minecraft189Mappings {
     public static final String F_THE_PLAYER = MINECRAFT + "#thePlayer";
     public static final String F_THE_WORLD = MINECRAFT + "#theWorld";
     public static final String F_FONT_RENDERER = MINECRAFT + "#fontRendererObj";
+    public static final String F_INGAME_GUI = MINECRAFT + "#ingameGUI";
     public static final String M_RENDER_OVERLAY = GUI_INGAME + "#renderGameOverlay";
     public static final String M_RENDER_WORLD_PASS = ENTITY_RENDERER + "#renderWorldPass";
     public static final String M_DRAW_RECT = GUI + "#drawRect";
@@ -68,6 +70,19 @@ public final class Minecraft189Mappings {
     public static final String F_KEY_SPRINT = GAME_SETTINGS + "#keyBindSprint";
     public static final String F_KEY_PRESSED = KEY_BINDING + "#pressed";
 
+    public static final String OVERLAY_NAMESPACE = "srg-1.8.9 (Forge: MCP classes, SRG members)";
+    public static final String OVERLAY_RESOURCE = "/kindinject/mappings/1.8.9-srg.tsv";
+
+    /**
+     * The table for the names this game runs with. Obfuscated: the table below. Forge 1.8.9 runs with SRG names:
+     * the bundled overlay generated from the official mapping files (see the mapping tests).
+     */
+    public static MappingTable create(RuntimeNames names) {
+        if (names == null || names == RuntimeNames.OBFUSCATED) return create();
+        if (names != RuntimeNames.SRG) throw new IllegalArgumentException("Minecraft 1.8.9 does not run with " + names.label() + " names");
+        return MappingTable.overlayResource(create(), OVERLAY_NAMESPACE, Minecraft189Mappings.class, OVERLAY_RESOURCE);
+    }
+
     public static MappingTable create() {
         return new MappingTable("notch-1.8.9 (MCP stable_22)")
                 .cls(MINECRAFT, "ave")
@@ -91,6 +106,7 @@ public final class Minecraft189Mappings {
                 .field(F_THE_PLAYER, "ave", "h", "Lbew;")
                 .field(F_THE_WORLD, "ave", "f", "Lbdb;")
                 .field(F_FONT_RENDERER, "ave", "k", "Lavn;")
+                .field(F_INGAME_GUI, "ave", "q", "Lavo;")
                 .method(M_RENDER_OVERLAY, "avo", "a", "(F)V")
                 .method(M_RENDER_WORLD_PASS, "bfk", "a", "(IFJ)V")
                 .staticMethod(M_DRAW_RECT, "avp", "a", "(IIIII)V")

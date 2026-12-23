@@ -21,14 +21,17 @@ import static com.kindinject.adapter.v189.Minecraft189Mappings.*;
 public final class Minecraft189Adapter implements MinecraftAdapter {
 
     private final AdapterContext ctx;
-    private final MappingTable mappings = Minecraft189Mappings.create();
+    private final MappingTable mappings;
     private Object minecraft;
     private Field currentScreen, thePlayer, theWorld;
     private Minecraft189Renderer renderer;
     private GameBridge gameBridge;
     private volatile Minecraft189ClickGUI clickGui;
 
-    public Minecraft189Adapter(AdapterContext ctx) { this.ctx = ctx; }
+    public Minecraft189Adapter(AdapterContext ctx) {
+        this.ctx = ctx;
+        this.mappings = Minecraft189Mappings.create(ctx.runtimeNames());
+    }
 
     public GameVersion version() { return GameVersion.V1_8_9; }
 
@@ -64,11 +67,14 @@ public final class Minecraft189Adapter implements MinecraftAdapter {
     public Object player() { return Reflect.get(thePlayer, minecraft); }
 
     public void registerHooks() {
-        for (GameHook h : Minecraft189Hooks.create(mappings)) ctx.hooks().register(h);
+        Object hud = Reflect.get(mappings.resolveField(ctx.gameClassLoader(), F_INGAME_GUI), minecraft);
+        String hudOwner = mappings.effectiveOwner(M_RENDER_OVERLAY, hud);
+        if (!hudOwner.equals(mappings.get(M_RENDER_OVERLAY).owner)) ctx.log().info("HUD is drawn by " + hudOwner + " (loader override); render2d hook goes there");
+        for (GameHook h : Minecraft189Hooks.create(mappings, hudOwner)) ctx.hooks().register(h);
     }
 
     public void initializeOnGameThread(ClickGUIManager manager) {
-        Minecraft189ClickGUI host = new Minecraft189ClickGUI(ctx.gameClassLoader(), getClass().getClassLoader(), mappings, minecraft);
+        Minecraft189ClickGUI host = new Minecraft189ClickGUI(ctx.gameClassLoader(), getClass().getClassLoader(), mappings, minecraft, ctx.instrumentation());
         clickGui = host;
         manager.register(host);
     }
@@ -97,7 +103,7 @@ public final class Minecraft189Adapter implements MinecraftAdapter {
     public int toPortableKey(int nativeKey) { return Minecraft189Input.toPortable(nativeKey); }
 
     public String describeEnvironment() {
-        return "Minecraft 1.8.9 vanilla, " + mappings.namespace() + ", class loader " + ctx.gameClassLoader().getClass().getName();
+        return "Minecraft 1.8.9 " + ctx.loader() + ", " + mappings.namespace() + ", class loader " + ctx.gameClassLoader().getClass().getName();
     }
 
     public void shutdown() {

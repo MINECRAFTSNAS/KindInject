@@ -20,7 +20,7 @@ import static com.kindinject.adapter.v12111.Minecraft12111Mappings.*;
 public final class Minecraft12111Adapter implements MinecraftAdapter {
 
     private final AdapterContext ctx;
-    private final MappingTable mappings = Minecraft12111Mappings.create();
+    private final MappingTable mappings;
     private Object minecraft;
     private Field screen, player, level;
     private Minecraft12111Renderer renderer;
@@ -28,7 +28,10 @@ public final class Minecraft12111Adapter implements MinecraftAdapter {
     private GameBridge gameBridge;
     private volatile Minecraft12111ClickGUI clickGui;
 
-    public Minecraft12111Adapter(AdapterContext ctx) { this.ctx = ctx; }
+    public Minecraft12111Adapter(AdapterContext ctx) {
+        this.ctx = ctx;
+        this.mappings = Minecraft12111Mappings.create(ctx.runtimeNames());
+    }
 
     public GameVersion version() { return GameVersion.V1_21_11; }
 
@@ -62,11 +65,14 @@ public final class Minecraft12111Adapter implements MinecraftAdapter {
     public Object player() { return Reflect.get(player, minecraft); }
 
     public void registerHooks() {
-        for (GameHook h : Minecraft12111Hooks.create(mappings)) ctx.hooks().register(h);
+        Object hud = Reflect.get(mappings.resolveField(ctx.gameClassLoader(), F_GUI), minecraft);
+        String hudOwner = mappings.effectiveOwner(M_GUI_RENDER, hud);
+        if (!hudOwner.equals(mappings.get(M_GUI_RENDER).owner)) ctx.log().info("HUD is drawn by " + hudOwner + " (loader override); render2d hook goes there");
+        for (GameHook h : Minecraft12111Hooks.create(mappings, hudOwner)) ctx.hooks().register(h);
     }
 
     public void initializeOnGameThread(ClickGUIManager manager) {
-        Minecraft12111ClickGUI host = new Minecraft12111ClickGUI(ctx.gameClassLoader(), getClass().getClassLoader(), mappings, minecraft);
+        Minecraft12111ClickGUI host = new Minecraft12111ClickGUI(ctx.gameClassLoader(), getClass().getClassLoader(), mappings, minecraft, ctx.instrumentation());
         clickGui = host;
         manager.register(host);
     }
@@ -93,7 +99,7 @@ public final class Minecraft12111Adapter implements MinecraftAdapter {
     public int toPortableKey(int nativeKey) { return nativeKey; }
 
     public String describeEnvironment() {
-        return "Minecraft 1.21.11 vanilla, " + mappings.namespace() + ", class loader " + ctx.gameClassLoader().getClass().getName();
+        return "Minecraft 1.21.11 " + ctx.loader() + ", " + mappings.namespace() + ", class loader " + ctx.gameClassLoader().getClass().getName();
     }
 
     public void shutdown() { Minecraft12111ClickGUI h = clickGui; if (h != null && h.isOpen()) h.close(); }

@@ -5,7 +5,7 @@
 | 1 | 真实游戏测试在 Linux ARM64 + 软件 OpenGL 中完成，未在 Windows 实测 | 显卡驱动/DPI 相关细节可能不同 | 待 Windows 实测（clickgui-report.md） |
 | 2 | 未生成原生 `MinecraftInjector.exe` | 需用 `.bat` 或在 Windows 运行 `scripts/build-exe.ps1` | 已提供脚本，未实测 |
 | 3 | Injector 需要完整 JDK 21+（jdk.attach） | 只装 JRE 无法运行 | 启动时检测并提示；jpackage 版本可自带 |
-| 4 | 只支持原版；Fabric/Forge/NeoForge/Quilt/OptiFine/LaunchWrapper 被拒绝 | 第三方启动器/整合包不可用 | 需要分别适配 intermediary / SRG / Mojang 运行时名 |
+| 4 | Fabric / Quilt 被拒绝（OptiFine、Forge 自 0.4.0 支持） | Fabric 整合包不可用 | 需要 intermediary 名字表 |
 | 5 | Agent 无法从 JVM 卸载 | 客户端可 shutdown，但类与 Hook 保留到游戏退出 | JVM 限制，已在界面说明 |
 | 6 | Java 21 目标会打印 “A Java agent has been loaded dynamically” 警告 | 仅警告 | 预期行为（JEP 451） |
 | 7 | 目标用 `-XX:-EnableDynamicAgentLoading` 或 `-XX:+DisableAttachMechanism` 启动 | 无法注入 | 按设计如实报错，不绕过 |
@@ -25,6 +25,8 @@
 | 20 | 升级客户端版本后旧配置会被换成默认值（旧文件保留为 `*.outdated-<版本>`） | 需要重新绑定按键/开启模块 | 按要求，不信任其他版本的配置 |
 | 21 | Agent 无法卸载：同一个游戏进程里再次注入新版本，仍运行旧代码 | 更新后测试必须重启游戏再注入 | JVM 限制 |
 | 22 | `.config list` 的条目不能点击（Myau 用 ClickEvent） | 需手动输入 `.config load <名字>` | 1.21.11 的 RUN_COMMAND 不走聊天 Hook |
+| 23 | Forge 1.21.11 + OptiFine、NeoForge 1.21.11 未实测 | 理论上与 Forge 1.21.11 相同（Mojang 名） | 待用户测试 |
+| 24 | OptiFine 1.21.11 在只有 2 个 CPU 的沙箱里卡在 “Waiting for model sprites”（注入前就卡，与 KindInject 无关）；加 `-XX:ActiveProcessorCount=6` 后正常 | 仅低核数机器 | OptiFine 自身问题 |
 
 - Fixed in 0.2.0: 1.21.11 注入 VerifyError（HUD Hook 在返回处读局部变量）；退出时保存配置 `NoClassDefFoundError`。
 - Fixed in 0.1.1: false "Target JVM refused to load the agent: 0" on Windows when injecting a Java 8 (1.8.9) game. The agent stays loaded in a game where this happened; restart the game before injecting again for a clean run.

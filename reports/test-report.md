@@ -1,6 +1,6 @@
 # 测试报告 / Test Report
 
-`./gradlew test`：**55 个测试，全部通过，0 跳过**（真实客户端 JAR 位于 `../mc/`）。
+`./gradlew test`：**58 个测试（0.4.0），全部通过，0 跳过**（真实客户端 JAR 位于 `../mc/`）。
 
 | 模块 | 测试类 | 数量 | 覆盖 |
 |---|---|---|---|
@@ -29,3 +29,7 @@
 6. 关闭钩子中首次加载 Json 类失败 → 预加载。
 
 真实游戏测试（0.2.0 ClickGUI）见 [clickgui-report.md](clickgui-report.md)。
+
+## 0.4.0 (2026-12-23): 58 tests, all passing
+
+New: `Minecraft189RuntimeNamesTest` (bundled Forge 1.8.9 SRG overlay equals MCP joined.srg for every entry), `Minecraft12111RuntimeNamesTest` (bundled Forge/NeoForge 1.21.11 Mojang-name overlay agrees with client_mappings.txt), `RuntimeDetectorTest.forgeAndOptiFineAreSupported`. Regenerate the overlays with `./gradlew test -Dkindinject.regen=true` (run twice) after changing a mapping table. Simulation (vanilla stubs) still INJECTION SUCCESS on both versions.

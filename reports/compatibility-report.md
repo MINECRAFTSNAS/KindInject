@@ -42,4 +42,13 @@
 
 ## Loader
 
-Fabric / Quilt / Forge / NeoForge / OptiFine / LaunchWrapper：注入器在扫描时标记为 Unsupported；Agent 端若检测到对应标记类或非混淆的 `net.minecraft.client.Minecraft`，在 VERSION_DETECTED 阶段失败并说明原因。均**未**做适配测试。
+0.4.0 起支持 OptiFine 与 Forge（真实游戏验证见 injection-report.md）：
+
+| 环境 | 运行时类名 | 识别依据 | 名字表 |
+|---|---|---|---|
+| 原版 / OptiFine（LaunchWrapper） | 混淆名（`ave`、`gfj`） | 混淆主类的静态 getter；1.21.11 读 version.json，1.8.9 看 JAR 路径 | 内置表 |
+| Forge 1.8.9（含 OptiFine 作为 Mod） | MCP 类名 + SRG 成员名 | `net.minecraft.client.Minecraft.func_71410_x()`；`ForgeVersion.mcVersion` | `1.8.9-srg.tsv`（由 MCP joined.srg 生成） |
+| Forge / NeoForge 1.21.11 | Mojang 官方名 | `Minecraft.getInstance()`；`SharedConstants.getCurrentVersion()` | `1.21.11-mojang.tsv`（由 client_mappings.txt 生成） |
+| Fabric / Quilt | intermediary | 加载器标记类 | 不支持，VERSION_DETECTED 失败 |
+
+注意：Forge 1.21.11 的类路径上还有一份没启动的原版 Minecraft 类（应用类加载器），检测优先选命名模块 / 非系统类加载器里的那份。注入器端的 RuntimeDetector 也放行 Forge / NeoForge / OptiFine（`--fml.mcVersion`、`neoforge-21.11.x` 版本号会被识别）。

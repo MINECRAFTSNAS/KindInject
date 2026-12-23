@@ -3,7 +3,7 @@
 
 allprojects {
     group = 'com.kindinject'
-    version = '0.3.0'
+    version = '0.4.0'
     repositories { mavenCentral() }
 }
 
@@ -30,6 +30,7 @@ subprojects { p ->
         testLogging { events 'failed'; exceptionFormat 'full' }
         // Real client jars for bytecode verification tests (optional; tests skip when absent)
         systemProperty 'kindinject.mc.dir', System.getProperty('kindinject.mc.dir', "${rootDir}/../mc")
+        systemProperty 'kindinject.regen', System.getProperty('kindinject.regen', 'false')
     }
 }
 

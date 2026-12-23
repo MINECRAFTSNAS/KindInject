@@ -2,7 +2,7 @@
 
 [中文](README.md) | **English**
 
-KindInject is a Minecraft Java Edition runtime client framework that is **independent of Forge/Fabric**. A desktop injector uses the Java Attach API to load a Java agent into a vanilla Minecraft process **that you started yourself**; the agent hooks game methods at runtime with ASM, initializes the client core and draws a ClickGUI inside the game.
+KindInject is a Minecraft Java Edition runtime client framework that is **independent of Forge/Fabric**. It is not a mod itself. A desktop injector uses the Java Attach API to load a Java agent into a Minecraft process **that you started yourself** (vanilla, OptiFine or Forge); the agent hooks game methods at runtime with ASM, initializes the client core and draws a ClickGUI inside the game.
 
 > This phase contains the injection framework, client core, ClickGUI and injection verification. The Combat / Movement / Player / Render / Other categories only hold **demo modules with no gameplay effect**; real features are left for future, properly licensed modules.
 
@@ -16,6 +16,7 @@ KindInject is a Minecraft Java Edition runtime client framework that is **indepe
 | Handshake | One-shot callback port bound to `127.0.0.1` + random token; distinguishes JVM attach, agent load, client core, version adapter, hook registration, hook fired on the game thread, ClickGUI registration; shows **INJECTION SUCCESS** only when every required stage passed, otherwise **PARTIAL INITIALIZATION** naming the failing stage |
 | Agent | `agentmain` + `premain`; Java 8 bytecode (runs on Java 8 and Java 21); hook bridge on the bootstrap class path so any class loader can reach it; ASM relocated to `com.kindinject.shaded.asm` |
 | Version adapters | Separate implementations for 1.8.9 (Notch names / MCP stable_22, LWJGL 2, GuiScreen) and 1.21.11 (Mojang official mappings, GLFW, Screen / GuiGraphics); every mapping is checked against the live classes before hooking |
+| Loader compatibility (0.4.0) | Detects which names the game classes carry at runtime: vanilla / OptiFine use obfuscated names, Forge 1.8.9 SRG names (`func_71410_x`), Forge 1.21.11 Mojang names (`Minecraft.tick`). The two extra name tables are generated from the official mapping files and bundled with the agent (`kindinject/mappings/*.tsv`, checked entry by entry in tests). HUD classes Forge replaces (e.g. `GuiIngameForge`) get the render hook instead of the vanilla class; Forge 1.21.11's named `minecraft` module is opened to KindInject with `Instrumentation.redefineModule` |
 | ASM | HookRegistry rejects duplicates; exact class + method name + descriptor match; only the game class loader's targets are touched; original bytes kept (`kindinject/dumps/`); idempotent; on failure the class stays unmodified and the failure is reported |
 | Client core | EventBus (Tick / Render2D / Render3D / Key / World / Player / Input events, all from real hooks), Module / Category / Settings, ModuleManager (registration, lookup, toggling, lifecycle, config save/load, event subscription) |
 | ClickGUI 0.2.0 | Dark purple translucent style: sidebar with five categories, category banner, module cards, Module Info / Client Information (the Config card was removed in 0.3.0; use the `.config` command); 8 setting controls (toggle, slider, integer/decimal input, dropdown, mode selector, color picker, keybind); frame-time animations for toggle, hover, category, open and close; RIGHT SHIFT (rebindable), layered ESC, right-click settings, mouse wheel, drag, resize, module hotkeys; JSON configs (`kindinject/config/<name>.json`, the last one used is remembered, corrupt files recovered; each file records the client version, and a config written by another version is no longer trusted: it is kept as `*.outdated-<version>` and replaced by defaults); toast notifications; GUI-scale aware. Verified in real 1.8.9 / 1.21.11, screenshots in [docs/screenshots](docs/screenshots) |
@@ -29,9 +30,17 @@ KindInject is a Minecraft Java Edition runtime client framework that is **indepe
 |---|---|
 | Vanilla 1.8.9 + Java 8 (HotSpot) | ✅ supported (Notch runtime names) |
 | Vanilla 1.21.11 + Java 21 (HotSpot) | ✅ supported (official obfuscated runtime names) |
-| Forge / Fabric / Quilt / NeoForge / OptiFine / LaunchWrapper | ⛔ detected and **explicitly refused** (different runtime names, not adapted yet) |
+| OptiFine 1.8.9 (HD U M5, standalone install) | ✅ supported, verified in the real game |
+| Forge 1.8.9 (11.15.1.2318) | ✅ supported (SRG runtime names), verified in the real game |
+| Forge 1.8.9 + OptiFine (OptiFine in mods) | ✅ supported, verified in the real game |
+| OptiFine 1.21.11 (HD U J9, standalone install) | ✅ supported, verified in the real game |
+| Forge 1.21.11 (61.2.5) | ✅ supported (Mojang runtime names), verified in the real game |
+| Forge 1.21.11 + OptiFine, NeoForge 1.21.11 | ⚠️ should work (same Mojang names), not tested |
+| Fabric / Quilt | ⛔ detected and refused (intermediary runtime names, not adapted) |
 | Other versions | ⛔ refused with a message |
 | OpenJ9 | ⚠️ untested |
+
+OptiFine / Forge real-game screenshots: [Forge 1.8.9](docs/screenshots/forge-1.8.9-hud-command.png) · [Forge + OptiFine 1.8.9](docs/screenshots/forge-optifine-1.8.9-hud.png) · [OptiFine 1.8.9](docs/screenshots/optifine-1.8.9-hud-command.png) · [Forge 1.21.11](docs/screenshots/forge-1.21.11-clickgui.png) · [OptiFine 1.21.11](docs/screenshots/optifine-1.21.11-hud-command.png)
 
 > Important: read [reports/injection-report.md](reports/injection-report.md) to see what was verified against a real game and what was verified in simulation.
 
@@ -57,7 +66,7 @@ build/
     └── DEPENDENCIES.txt          # dependencies are shaded into the two jars
 ```
 
-1. Start vanilla **1.8.9** or **1.21.11** from the official launcher (same Windows user as the injector; don't mix elevated and normal).
+1. Start **1.8.9** or **1.21.11** (vanilla, OptiFine or Forge) from your launcher (same Windows user as the injector; don't mix elevated and normal).
 2. Run `build/injector/MinecraftInjector.bat`, press **Refresh**, select the process, press **Inject**.
 3. After **INJECTION SUCCESS**, go back to the game and press **RIGHT SHIFT** to open the ClickGUI; RIGHT SHIFT, ESC or the `x` button close it.
 

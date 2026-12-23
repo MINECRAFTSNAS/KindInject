@@ -81,3 +81,16 @@
 |---|---|---|---|---|---|
 | 1.8.9（Java 8） | `chat` → `bew.e(String)`（EntityPlayerSP.sendChatMessage） | 本地提示 Bound Sprint to [R]，未发往服务器 | 本地提示 Unknown command | 正常发出 `<KindTest> hello` | 启用 + Toast |
 | 1.21.11（Java 21） | `chat` → `hig.c(String)`（ClientPacketListener.sendChat） | 同上 | 同上 | 同上 | 启用 + Toast |
+
+
+## 2026-12-23 OptiFine / Forge（0.4.0，真实游戏，Linux ARM64，Xvfb）
+
+| 环境 | 运行时名 | 结果 | Hook（render2d 落点） | 验证 |
+|---|---|---|---|---|
+| Forge 1.8.9 11.15.1.2318（Java 8，LaunchClassLoader） | SRG | INJECTION SUCCESS，57 项映射校验通过 | `GuiIngameForge`（Forge 覆盖了 renderGameOverlay） | ClickGUI、HUD、`.config list` |
+| Forge 1.8.9 + OptiFine HD U M5（mods） | SRG | INJECTION SUCCESS | `GuiIngameForge` | ClickGUI、HUD + Watermark、`.config list` |
+| OptiFine 1.8.9 HD U M5 独立版（LaunchWrapper） | 混淆名 | INJECTION SUCCESS | `avo` | ClickGUI、HUD、`.bind` |
+| Forge 1.21.11 61.2.5（Java 21，TransformingClassLoader，命名模块 `minecraft`） | Mojang | INJECTION SUCCESS，64 项映射校验通过；模块开放 515 个包 | `net/minecraft/client/gui/Gui` | ClickGUI、HUD、Sprint、`.config list` |
+| OptiFine 1.21.11 HD U J9 独立版（LaunchWrapper） | 混淆名 | INJECTION SUCCESS | `giq` | ClickGUI、HUD、`.bind list` |
+
+第一次 Forge 1.21.11 注入失败：选中了应用类加载器里一份未启动的 Minecraft 类（`getInstance()` 为 null）。已修复（优先命名模块里的类）。截图：`docs/screenshots/forge-*.png`、`optifine-*.png`。

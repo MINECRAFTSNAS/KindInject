@@ -20,7 +20,13 @@ import static com.kindinject.adapter.v189.Minecraft189Mappings.*;
 public final class Minecraft189Hooks implements Opcodes {
     private Minecraft189Hooks() {}
 
-    public static List<GameHook> create(MappingTable m) {
+    public static List<GameHook> create(MappingTable m) { return create(m, null); }
+
+    /**
+     * @param overlayOwner runtime class that really draws the HUD (Forge: GuiIngameForge, which
+     *                     overrides renderGameOverlay without calling super); null = GuiIngame
+     */
+    public static List<GameHook> create(MappingTable m, String overlayOwner) {
         List<GameHook> hooks = new ArrayList<GameHook>();
         MappingTable.Entry tick = m.get(M_RUN_TICK);
         hooks.add(new InsertCallHook("tick", tick.owner, tick.name, tick.desc, InsertCallHook.Point.HEAD,
@@ -42,7 +48,7 @@ public final class Minecraft189Hooks implements Opcodes {
                 }));
 
         MappingTable.Entry overlay = m.get(M_RENDER_OVERLAY);
-        hooks.add(new InsertCallHook("render2d", overlay.owner, overlay.name, overlay.desc, InsertCallHook.Point.TAIL,
+        hooks.add(new InsertCallHook("render2d", overlayOwner != null ? overlayOwner : overlay.owner, overlay.name, overlay.desc, InsertCallHook.Point.TAIL,
                 new InsertCallHook.CallBuilder() {
                     public InsnList build(MethodNode target) {
                         InsnList l = new InsnList();

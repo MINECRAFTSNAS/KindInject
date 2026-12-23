@@ -32,6 +32,11 @@ public final class RuntimeDetector {
     };
 
     private static final Pattern VERSION_ARG = Pattern.compile("--version\\s+(\"[^\"]+\"|\\S+)");
+    private static final Pattern FML_MC_ARG = Pattern.compile("--fml\\.mcVersion\\s+(\\S+)");
+    private static final Pattern NEOFORGE_ID = Pattern.compile("^neoforge-(\\d+)\\.(\\d+)\\..*");
+    /** Loaders KindInject injects into: vanilla, OptiFine standalone (LaunchWrapper) and Forge/NeoForge. */
+    public static final java.util.Set<String> SUPPORTED_LOADERS = java.util.Set.of(
+            "Vanilla", "LaunchWrapper", "OptiFine (LaunchWrapper)", "Forge", "Forge/NeoForge", "NeoForge");
     private static final Pattern GAMEDIR_ARG = Pattern.compile("--gameDir\\s+(\"[^\"]+\"|\\S+)");
     private static final Pattern CLIENT_JAR = Pattern.compile("[/\\\\]versions[/\\\\]([^/\\\\]+)[/\\\\]\\1\\.jar", Pattern.CASE_INSENSITIVE);
 
@@ -62,6 +67,8 @@ public final class RuntimeDetector {
         if (cj.find()) { jarVersion = cj.group(1); evidence.add("client jar versions/" + jarVersion + "/" + jarVersion + ".jar on class path"); }
         String argVersion = arg(VERSION_ARG, command, full);
         if (argVersion != null) evidence.add("--version " + argVersion);
+        String fmlVersion = arg(FML_MC_ARG, command, full);
+        if (fmlVersion != null) evidence.add("--fml.mcVersion " + fmlVersion);
         String gameDir = arg(GAMEDIR_ARG, command, full);
         if (gameDir != null && gameDir.startsWith("\"")) gameDir = gameDir.substring(1, gameDir.length() - 1);
         if (gameDir == null) gameDir = p.get("user.dir");
@@ -83,8 +90,12 @@ public final class RuntimeDetector {
         boolean minecraft = strong >= 2; // never on the executable name alone
         if (!minecraft && (mainHint || jarHint)) problems.add("Only one Minecraft indicator found; not treated as Minecraft");
 
-        String versionId = jarVersion != null ? jarVersion : argVersion;
+        String versionId = fmlVersion != null ? fmlVersion : jarVersion != null ? jarVersion : argVersion;
         if (versionId != null && versionId.startsWith("\"")) versionId = versionId.substring(1, versionId.length() - 1);
+        if (versionId != null) {
+            Matcher nf = NEOFORGE_ID.matcher(versionId); // NeoForge profiles: neoforge-21.11.x = Minecraft 1.21.11
+            if (nf.matches()) versionId = "1." + nf.group(1) + "." + nf.group(2);
+        }
         GameVersion version = resolveVersion(versionId);
         if (version == GameVersion.UNKNOWN && versionId != null) {
             // custom profile names such as "1.8.9-OptiFine_HD_U_M5" keep the base version first
@@ -97,7 +108,8 @@ public final class RuntimeDetector {
         int javaMajor = javaMajor(javaVersion);
         if (minecraft) {
             if (version == GameVersion.UNKNOWN) problems.add("Minecraft version " + versionId + " is not supported (supported: 1.8.9, 1.21.11)");
-            if (!"Vanilla".equals(loader)) problems.add("Loader " + loader + " is not supported in this phase (vanilla only)");
+            if (loader != null && !SUPPORTED_LOADERS.contains(loader) && !loader.startsWith("Modified ("))
+                problems.add("Loader " + loader + " is not supported (supported: vanilla, OptiFine, Forge)");
             if (version == GameVersion.V1_8_9 && javaMajor != 8) problems.add("1.8.9 normally runs on Java 8; this JVM is Java " + javaMajor);
             if (version == GameVersion.V1_21_11 && javaMajor < 21) problems.add("1.21.11 requires Java 21+; this JVM is Java " + javaMajor);
             if (!gameDirOk) problems.add("Game directory not found: " + gameDir);

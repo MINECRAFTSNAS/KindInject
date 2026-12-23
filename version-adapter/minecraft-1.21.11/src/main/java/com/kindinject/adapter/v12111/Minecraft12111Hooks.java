@@ -20,7 +20,10 @@ import static com.kindinject.adapter.v12111.Minecraft12111Mappings.*;
 public final class Minecraft12111Hooks implements Opcodes {
     private Minecraft12111Hooks() {}
 
-    public static List<GameHook> create(MappingTable m) {
+    public static List<GameHook> create(MappingTable m) { return create(m, null); }
+
+    /** @param guiOwner runtime class whose render(GuiGraphics, DeltaTracker) draws the HUD; null = Gui */
+    public static List<GameHook> create(MappingTable m, String guiOwner) {
         List<GameHook> hooks = new ArrayList<GameHook>();
         MappingTable.Entry tick = m.get(M_TICK);
         hooks.add(new InsertCallHook("tick", tick.owner, tick.name, tick.desc, InsertCallHook.Point.HEAD,
@@ -43,7 +46,8 @@ public final class Minecraft12111Hooks implements Opcodes {
         // hook draws after the HUD. The TAIL code cannot load local 1 itself: javac's stack map
         // frames no longer contain it at the returns (VerifyError found in the real game).
         MappingTable.Entry gui = m.get(M_GUI_RENDER);
-        hooks.add(new InsertCallHook("render2d.capture", gui.owner, gui.name, gui.desc, InsertCallHook.Point.HEAD,
+        final String guiClass = guiOwner != null ? guiOwner : gui.owner;
+        hooks.add(new InsertCallHook("render2d.capture", guiClass, gui.name, gui.desc, InsertCallHook.Point.HEAD,
                 new InsertCallHook.CallBuilder() {
                     public InsnList build(MethodNode target) {
                         InsnList l = new InsnList();
@@ -52,7 +56,7 @@ public final class Minecraft12111Hooks implements Opcodes {
                         return l;
                     }
                 }));
-        hooks.add(new InsertCallHook("render2d", gui.owner, gui.name, gui.desc, InsertCallHook.Point.TAIL,
+        hooks.add(new InsertCallHook("render2d", guiClass, gui.name, gui.desc, InsertCallHook.Point.TAIL,
                 InsertCallHook.bridgeCall("onRender2DEnd", "()V")));
 
         MappingTable.Entry level = m.get(M_RENDER_LEVEL);

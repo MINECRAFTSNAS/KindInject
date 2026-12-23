@@ -16,7 +16,7 @@ public final class Client {
 
     public static final String NAME = "KindInject";
     /** Client version; also written into every config file (older configs are replaced). */
-    public static final String VERSION = "0.3.0";
+    public static final String VERSION = "0.4.0";
     /** Chat prefix with & colour codes, like Myau.clientName. */
     public static final String CLIENT_NAME = "&7[&dKindInject&7]&r ";
 

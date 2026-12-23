@@ -75,6 +75,31 @@ class RuntimeDetectorTest {
     }
 
     @Test
+    void forgeAndOptiFineAreSupported() {
+        MinecraftProcess forge189 = run("1.8.0_51", "net.minecraft.launchwrapper.Launch --username x --version 1.8.9-forge1.8.9-11.15.1.2318-1.8.9 --gameDir /mc --assetIndex 1.8 --tweakClass net.minecraftforge.fml.common.launcher.FMLTweaker",
+                "/mc/libraries/net/minecraftforge/forge/1.8.9-11.15.1.2318/forge.jar:/mc/libraries/launchwrapper-1.12.jar:/mc/versions/1.8.9/1.8.9.jar");
+        assertTrue(forge189.supported(), forge189.problems().toString());
+        assertEquals("Forge", forge189.loader());
+        assertEquals(GameVersion.V1_8_9, forge189.version());
+
+        MinecraftProcess of189 = run("1.8.0_51", "net.minecraft.launchwrapper.Launch --username x --version 1.8.9-OptiFine_HD_U_M5 --gameDir /mc --assetIndex 1.8 --tweakClass optifine.OptiFineTweaker",
+                "/mc/libraries/optifine/OptiFine/1.8.9_HD_U_M5/OptiFine-1.8.9_HD_U_M5.jar:/mc/libraries/launchwrapper-1.12.jar:/mc/versions/1.8.9-OptiFine_HD_U_M5/1.8.9-OptiFine_HD_U_M5.jar");
+        assertTrue(of189.supported(), of189.problems().toString());
+        assertEquals(GameVersion.V1_8_9, of189.version());
+
+        MinecraftProcess forge121 = run("21.0.7", "cpw.mods.bootstraplauncher.BootstrapLauncher --username x --version 1.21.11-forge-61.2.5 --gameDir /mc --assetIndex 29 --launchTarget forge_client --fml.mcVersion 1.21.11 --fml.forgeVersion 61.2.5",
+                "/mc/libraries/net/minecraftforge/forge/1.21.11-61.2.5/forge-1.21.11-61.2.5-client.jar:/mc/libraries/cpw/mods/bootstraplauncher/2.0.2/bootstraplauncher-2.0.2.jar");
+        assertTrue(forge121.supported(), forge121.problems().toString());
+        assertEquals(GameVersion.V1_21_11, forge121.version());
+        assertEquals("Forge", forge121.loader());
+
+        MinecraftProcess neo = run("21.0.7", "cpw.mods.bootstraplauncher.BootstrapLauncher --username x --version neoforge-21.11.12 --gameDir /mc --assetIndex 29",
+                "/mc/libraries/net/neoforged/neoforge/21.11.12/neoforge-21.11.12-universal.jar");
+        assertEquals(GameVersion.V1_21_11, neo.version());
+        assertEquals("NeoForge", neo.loader());
+    }
+
+    @Test
     void redactsSecrets() {
         assertEquals("a --accessToken <redacted> b", Redactor.redact("a --accessToken eyJhbGci b"));
         assertEquals("-Dauth.token=<redacted> x", Redactor.redact("-Dauth.token=abc x"));
