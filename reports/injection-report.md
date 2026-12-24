@@ -91,6 +91,9 @@
 | Forge 1.8.9 + OptiFine HD U M5（mods） | SRG | INJECTION SUCCESS | `GuiIngameForge` | ClickGUI、HUD + Watermark、`.config list` |
 | OptiFine 1.8.9 HD U M5 独立版（LaunchWrapper） | 混淆名 | INJECTION SUCCESS | `avo` | ClickGUI、HUD、`.bind` |
 | Forge 1.21.11 61.2.5（Java 21，TransformingClassLoader，命名模块 `minecraft`） | Mojang | INJECTION SUCCESS，64 项映射校验通过；模块开放 515 个包 | `net/minecraft/client/gui/Gui` | ClickGUI、HUD、Sprint、`.config list` |
+| Forge 1.21.11 61.0.8 + OptiFine HD U J9（OptiFine 放 mods） | Mojang | INJECTION SUCCESS，64 项映射校验通过 | `net/minecraft/client/gui/Gui` | ClickGUI、HUD + Watermark |
 | OptiFine 1.21.11 HD U J9 独立版（LaunchWrapper） | 混淆名 | INJECTION SUCCESS | `giq` | ClickGUI、HUD、`.bind list` |
 
 第一次 Forge 1.21.11 注入失败：选中了应用类加载器里一份未启动的 Minecraft 类（`getInstance()` 为 null）。已修复（优先命名模块里的类）。截图：`docs/screenshots/forge-*.png`、`optifine-*.png`。
+
+2026-12-24 补测 Forge 1.21.11 + OptiFine：OptiFine 官网标注 HD U J9 对应 Forge 61.0.8（0.4.0 当时测的是 61.2.5），按 61.0.8 重搭一套后注入成功，OptiFine 以 Forge mod 方式加载（日志 `[OptiFine] Disable Forge light pipeline`），6 个 Hook 全部落在 `net/minecraft/client/gui/Gui` 等 Mojang 名类上。截图：`docs/screenshots/forge-optifine-1.21.11-clickgui.png`、`forge-optifine-1.21.11-hud.png`。

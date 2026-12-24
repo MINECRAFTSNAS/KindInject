@@ -52,3 +52,5 @@
 | Fabric / Quilt | intermediary | 加载器标记类 | 不支持，VERSION_DETECTED 失败 |
 
 注意：Forge 1.21.11 的类路径上还有一份没启动的原版 Minecraft 类（应用类加载器），检测优先选命名模块 / 非系统类加载器里的那份。注入器端的 RuntimeDetector 也放行 Forge / NeoForge / OptiFine（`--fml.mcVersion`、`neoforge-21.11.x` 版本号会被识别）。
+
+2026-12-24：Forge 1.21.11 61.0.8 + OptiFine HD U J9（OptiFine 放 mods）实测通过，运行时名仍是 Mojang 名，render2d 落在 `net/minecraft/client/gui/Gui`；OptiFine 官网标注 J9 对应 Forge 61.0.8（不是 0.4.0 首测的 61.2.5）。

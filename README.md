@@ -35,12 +35,13 @@ KindInject 是一个**独立于 Forge/Fabric** 的 Minecraft Java 版运行时�
 | Forge 1.8.9 + OptiFine（OptiFine 放 mods） | ✅ 支持，真实游戏已验证 |
 | OptiFine 1.21.11（HD U J9，独立安装） | ✅ 支持，真实游戏已验证 |
 | Forge 1.21.11（61.2.5） | ✅ 支持（Mojang 运行时名），真实游戏已验证 |
-| Forge 1.21.11 + OptiFine、NeoForge 1.21.11 | ⚠️ 应可用（同一套 Mojang 名），未实测 |
+| Forge 1.21.11 + OptiFine（Forge 61.0.8 + OptiFine HD U J9，OptiFine 放 mods） | ✅ 支持，真实游戏已验证 |
+| NeoForge 1.21.11 | ⚠️ 应可用（同一套 Mojang 名），未实测 |
 | Fabric / Quilt | ⛔ 识别并拒绝（intermediary 运行时名，未适配） |
 | 其他版本 | ⛔ 拒绝并提示 |
 | OpenJ9 | ⚠️ 未测试 |
 
-OptiFine / Forge 实机截图：[Forge 1.8.9](docs/screenshots/forge-1.8.9-hud-command.png) · [Forge + OptiFine 1.8.9](docs/screenshots/forge-optifine-1.8.9-hud.png) · [OptiFine 1.8.9](docs/screenshots/optifine-1.8.9-hud-command.png) · [Forge 1.21.11](docs/screenshots/forge-1.21.11-clickgui.png) · [OptiFine 1.21.11](docs/screenshots/optifine-1.21.11-hud-command.png)
+OptiFine / Forge 实机截图：[Forge 1.8.9](docs/screenshots/forge-1.8.9-hud-command.png) · [Forge + OptiFine 1.8.9](docs/screenshots/forge-optifine-1.8.9-hud.png) · [OptiFine 1.8.9](docs/screenshots/optifine-1.8.9-hud-command.png) · [Forge 1.21.11](docs/screenshots/forge-1.21.11-clickgui.png) · [OptiFine 1.21.11](docs/screenshots/optifine-1.21.11-hud-command.png) · [Forge + OptiFine 1.21.11](docs/screenshots/forge-optifine-1.21.11-clickgui.png)
 
 > 重要：请先阅读 [reports/injection-report.md](reports/injection-report.md) 了解哪些验证在真实游戏中完成、哪些是模拟验证。
 

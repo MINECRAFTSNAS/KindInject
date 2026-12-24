@@ -25,7 +25,7 @@
 | 20 | 升级客户端版本后旧配置会被换成默认值（旧文件保留为 `*.outdated-<版本>`） | 需要重新绑定按键/开启模块 | 按要求，不信任其他版本的配置 |
 | 21 | Agent 无法卸载：同一个游戏进程里再次注入新版本，仍运行旧代码 | 更新后测试必须重启游戏再注入 | JVM 限制 |
 | 22 | `.config list` 的条目不能点击（Myau 用 ClickEvent） | 需手动输入 `.config load <名字>` | 1.21.11 的 RUN_COMMAND 不走聊天 Hook |
-| 23 | Forge 1.21.11 + OptiFine、NeoForge 1.21.11 未实测 | 理论上与 Forge 1.21.11 相同（Mojang 名） | 待用户测试 |
+| 23 | NeoForge 1.21.11 未实测（Forge 1.21.11 + OptiFine 已于 2026-12-24 实测通过：Forge 61.0.8 + OptiFine HD U J9） | 理论上与 Forge 1.21.11 相同（Mojang 名） | 待用户测试 |
 | 24 | OptiFine 1.21.11 在只有 2 个 CPU 的沙箱里卡在 “Waiting for model sprites”（注入前就卡，与 KindInject 无关）；加 `-XX:ActiveProcessorCount=6` 后正常 | 仅低核数机器 | OptiFine 自身问题 |
 
 - Fixed in 0.2.0: 1.21.11 注入 VerifyError（HUD Hook 在返回处读局部变量）；退出时保存配置 `NoClassDefFoundError`。

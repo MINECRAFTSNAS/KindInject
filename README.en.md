@@ -35,12 +35,13 @@ KindInject is a Minecraft Java Edition runtime client framework that is **indepe
 | Forge 1.8.9 + OptiFine (OptiFine in mods) | ✅ supported, verified in the real game |
 | OptiFine 1.21.11 (HD U J9, standalone install) | ✅ supported, verified in the real game |
 | Forge 1.21.11 (61.2.5) | ✅ supported (Mojang runtime names), verified in the real game |
-| Forge 1.21.11 + OptiFine, NeoForge 1.21.11 | ⚠️ should work (same Mojang names), not tested |
+| Forge 1.21.11 + OptiFine (Forge 61.0.8 + OptiFine HD U J9, OptiFine in mods) | ✅ supported, verified in the real game |
+| NeoForge 1.21.11 | ⚠️ should work (same Mojang names), not tested |
 | Fabric / Quilt | ⛔ detected and refused (intermediary runtime names, not adapted) |
 | Other versions | ⛔ refused with a message |
 | OpenJ9 | ⚠️ untested |
 
-OptiFine / Forge real-game screenshots: [Forge 1.8.9](docs/screenshots/forge-1.8.9-hud-command.png) · [Forge + OptiFine 1.8.9](docs/screenshots/forge-optifine-1.8.9-hud.png) · [OptiFine 1.8.9](docs/screenshots/optifine-1.8.9-hud-command.png) · [Forge 1.21.11](docs/screenshots/forge-1.21.11-clickgui.png) · [OptiFine 1.21.11](docs/screenshots/optifine-1.21.11-hud-command.png)
+OptiFine / Forge real-game screenshots: [Forge 1.8.9](docs/screenshots/forge-1.8.9-hud-command.png) · [Forge + OptiFine 1.8.9](docs/screenshots/forge-optifine-1.8.9-hud.png) · [OptiFine 1.8.9](docs/screenshots/optifine-1.8.9-hud-command.png) · [Forge 1.21.11](docs/screenshots/forge-1.21.11-clickgui.png) · [OptiFine 1.21.11](docs/screenshots/optifine-1.21.11-hud-command.png) · [Forge + OptiFine 1.21.11](docs/screenshots/forge-optifine-1.21.11-clickgui.png)
 
 > Important: read [reports/injection-report.md](reports/injection-report.md) to see what was verified against a real game and what was verified in simulation.
 
