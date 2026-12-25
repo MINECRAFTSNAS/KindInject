@@ -100,4 +100,16 @@ class ModuleCommandsTest {
         assertTrue(all.contains(".hide"));
         assertTrue(all.contains(".bind"));
     }
+
+    @Test
+    void hiddenStateIsSavedInConfig() {
+        send(".hide Demo");
+        assertTrue(client.config().save("hiddentest").ok);
+        send(".show Demo");
+        assertFalse(demo.isHidden());
+        assertTrue(client.config().load("hiddentest").ok);
+        assertTrue(demo.isHidden());
+        client.config().reset();
+        assertFalse(demo.isHidden());
+    }
 }

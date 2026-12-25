@@ -168,6 +168,7 @@ public final class ConfigManager {
             Map<String, Object> e = new LinkedHashMap<String, Object>();
             e.put("enabled", m.isEnabled());
             e.put("key", Keys.name(m.getKeyBind()));
+            e.put("hidden", m.isHidden());
             Map<String, Object> st = new LinkedHashMap<String, Object>();
             for (Setting<?> s : m.getSettings()) st.put(s.name(), s.serialize());
             e.put("settings", st);
@@ -197,6 +198,7 @@ public final class ConfigManager {
                 if (k == Keys.NONE && !"NONE".equalsIgnoreCase(key)) problems.add("bad key '" + key + "' for " + m.id());
                 else m.setKeyBind(k);
             }
+            if (e.containsKey("hidden")) m.setHidden(Json.bool(e, "hidden", m.isDefaultHidden()));
             Map<String, Object> st = Json.obj(e.get("settings"));
             for (Setting<?> s : m.getSettings()) {
                 Object v = st.get(s.name());
@@ -339,6 +341,7 @@ public final class ConfigManager {
         for (Module m : modules.all()) {
             modules.setEnabled(m, false);
             m.setKeyBind(Keys.NONE);
+            m.setHidden(m.isDefaultHidden());
             for (Setting<?> s : m.getSettings()) s.reset();
         }
         for (Section s : sections) {
