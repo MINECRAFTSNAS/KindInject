@@ -76,6 +76,20 @@ public abstract class Module {
     public void setHidden(boolean hidden) { this.hidden = hidden; }
     public boolean isDefaultHidden() { return defaultHidden; }
 
+    private volatile String unavailableReason;
+
+    /** Game hook ids this module cannot work without (for example "packet.send"). Empty by default. */
+    public String[] requiredHooks() { return new String[0]; }
+
+    /** False when this game cannot run the module; it then stays off and its settings stay closed. */
+    public boolean isAvailable() { return unavailableReason == null; }
+
+    /** Why the module is unavailable, or null. */
+    public String getUnavailableReason() { return unavailableReason; }
+
+    /** Called by the client when a required hook is missing. Use ModuleManager.markUnavailable. */
+    final void setUnavailableInternal(String reason) { this.unavailableReason = reason; }
+
     /** Extra text shown after the name in the HUD list, such as a mode. Empty by default. */
     public String[] getSuffix() { return new String[0]; }
 

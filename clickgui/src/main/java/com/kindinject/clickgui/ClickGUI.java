@@ -167,6 +167,7 @@ public final class ClickGUI {
 
     public void openSettings(Module m) {
         if (m == null || m.getSettings().isEmpty()) return;
+        if (!m.isAvailable()) { svc.toast(Toasts.Kind.INFO, m.getName(), "Not available in this game"); return; }
         selectedModule = m;
         settingsModule = m;
         closePopups();
@@ -618,6 +619,7 @@ public final class ClickGUI {
     }
 
     private void drawModuleCard(final Module m, int x1, int y1, int x2, int y2) {
+        if (!m.isAvailable()) { drawUnavailableCard(m, x1, y1, x2, y2); return; }
         Theme t = theme;
         int fh = c.fontHeight();
         float hv = hover("mod." + m.id(), x1, y1, x2, y2);
@@ -668,6 +670,36 @@ public final class ClickGUI {
         int nameY = y1 + (y2 - y1) / 2 - fh;
         c.text(c.ellipsize(m.getName(), textRight - tx), tx, nameY, m.isEnabled() ? t.text : Theme.mix(t.text, t.textSecondary, 0.25f), false);
         c.text(c.ellipsize(m.getDescription(), textRight - tx), tx, nameY + fh + 2, t.textSecondary, false);
+    }
+
+    /** Greyed-out card: no switch action, no settings; a click only says why. */
+    private void drawUnavailableCard(final Module m, int x1, int y1, int x2, int y2) {
+        Theme t = theme;
+        int fh = c.fontHeight();
+        float old = c.setAlpha(c.alpha() * 0.45f);
+        c.round(x1, y1, x2, y2, 6, t.card);
+        c.outline(x1, y1, x2, y2, 6, Theme.withAlpha(t.border, 0x22));
+        label("card:" + m.id());
+        hit(new Hit() {
+            boolean press(double mx, double my, int b) {
+                if (b == 0 || b == 1) { svc.toast(Toasts.Kind.INFO, m.getName(), "Not available in this game"); return true; }
+                return false;
+            }
+        }, x1, y1, x2, y2);
+        int box = y2 - y1 - 10;
+        int bx = x1 + 6, by = y1 + 5;
+        c.round(bx, by, bx + box, by + box, 5, Theme.withAlpha(t.textDisabled, 0x2E));
+        c.icon(Icons.has(m.iconId()) ? m.iconId() : m.getCategory().iconId(), bx + (box - Icons.SIZE) / 2, by + (box - Icons.SIZE) / 2, 1, t.textDisabled);
+        int swW = 22, swH = 12;
+        int sx2 = x2 - 8, sx1 = sx2 - swW, sy1 = y1 + (y2 - y1 - swH) / 2;
+        drawSwitch(m, false, sx1, sy1, sx2, sy1 + swH);
+        label("switch:" + m.id());
+        int textRight = sx1 - 8;
+        int tx = bx + box + 8;
+        int nameY = y1 + (y2 - y1) / 2 - fh;
+        c.text(c.ellipsize(m.getName(), textRight - tx), tx, nameY, t.textDisabled, false);
+        c.text(c.ellipsize("Not available in this game", textRight - tx), tx, nameY + fh + 2, t.textDisabled, false);
+        c.setAlpha(old);
     }
 
     private void drawSwitch(Object key, boolean on, int x1, int y1, int x2, int y2) {

@@ -28,6 +28,12 @@ public interface MinecraftAdapter {
     /** Current local player object (runtime class), or null. Game thread only. */
     Object player();
 
+    /**
+     * Hook ids this adapter leaves out because an optional mapping failed the {@link #detect()} check.
+     * Modules that need one of them are marked unavailable.
+     */
+    default java.util.Set<String> unavailableHooks() { return java.util.Collections.emptySet(); }
+
     /** Registers this version's hooks with the registry given in the context. */
     void registerHooks();
 

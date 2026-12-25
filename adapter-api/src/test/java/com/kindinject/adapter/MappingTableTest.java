@@ -21,4 +21,19 @@ class MappingTableTest {
         assertThrows(IllegalStateException.class, () -> t.cls("java/lang/String", "x"));
         assertThrows(HookException.class, () -> t.get("missing"));
     }
+
+    @org.junit.jupiter.api.Test
+    void optionalEntriesDoNotFailTheRequiredCheck() {
+        MappingTable t = new MappingTable("t")
+                .cls("a/String", "java/lang/String")
+                .method("a/Missing#x", "no/such/Owner", "x", "()V")
+                .optional("a/Missing#x");
+        java.util.List<String> skipped = new java.util.ArrayList<String>();
+        org.junit.jupiter.api.Assertions.assertTrue(t.requiredProblems(getClass().getClassLoader(), skipped).isEmpty());
+        org.junit.jupiter.api.Assertions.assertEquals(1, skipped.size());
+        org.junit.jupiter.api.Assertions.assertFalse(t.isUsable("a/Missing#x"));
+        org.junit.jupiter.api.Assertions.assertTrue(t.isUsable("a/String"));
+        t.optional(new String[0]);
+        org.junit.jupiter.api.Assertions.assertEquals(1, t.verify(getClass().getClassLoader()).size());
+    }
 }

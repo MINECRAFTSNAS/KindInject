@@ -38,9 +38,16 @@ public final class Minecraft12111Adapter implements MinecraftAdapter {
     public MappingTable mappings() { return mappings; }
 
     public boolean detect() {
-        List<String> problems = mappings.verify(ctx.gameClassLoader());
+        List<String> skipped = new java.util.ArrayList<String>();
+        List<String> problems = mappings.requiredProblems(ctx.gameClassLoader(), skipped);
         for (String p : problems) ctx.log().warn("1.21.11 mapping check: " + p);
+        for (String p : skipped) ctx.log().warn("1.21.11 optional mapping not found, its feature is disabled: " + p);
         return problems.isEmpty();
+    }
+
+    @Override
+    public java.util.Set<String> unavailableHooks() {
+        return Minecraft12111Hooks.unavailable(mappings);
     }
 
     public boolean initialize() {

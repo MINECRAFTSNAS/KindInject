@@ -124,7 +124,7 @@ public final class AgentBootstrap {
         if (moduleNote != null) log.info("Game module: " + moduleNote);
         MinecraftAdapter adapter = d.version == GameVersion.V1_8_9 ? new Minecraft189Adapter(actx) : new Minecraft12111Adapter(actx);
         if (!adapter.detect()) {
-            List<String> problems = adapter.mappings().verify(gameLoader);
+            List<String> problems = adapter.mappings().requiredProblems(gameLoader, null);
             report(Stage.ADAPTER_INITIALIZED, StageResult.FAIL, "Mapping verification failed (" + problems.size() + " entries): " + head(problems));
             report(Stage.COMPLETE, StageResult.FAIL, "Stopped at mapping resolution");
             return;
@@ -159,6 +159,17 @@ public final class AgentBootstrap {
         ClickGUIManager gui = new ClickGUIManager(client.modules(), Theme.load(), d.version.id());
         gui.setInjectionStatus("Initializing");
         gui.attachConfig(client.config());
+        java.util.Set<String> missingHooks = adapter.unavailableHooks();
+        if (!missingHooks.isEmpty()) {
+            for (com.kindinject.client.module.Module m : client.modules().all()) {
+                for (String h : m.requiredHooks()) {
+                    if (!missingHooks.contains(h)) continue;
+                    client.modules().markUnavailable(m, "Needs the '" + h + "' hook, which this game (" + adapter.describeEnvironment() + ") does not provide");
+                    log.warn("Module " + m.getName() + " is unavailable: hook '" + h + "' is not available in this game");
+                    break;
+                }
+            }
+        }
         ConfigManager.Result legacy = client.config().migrateLegacy(client.context().configFile());
         if (legacy != null) log.info("Config: " + legacy);
         ConfigManager.Result loaded = client.config().startup();

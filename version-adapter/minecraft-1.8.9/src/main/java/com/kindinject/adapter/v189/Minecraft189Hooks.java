@@ -21,6 +21,13 @@ import static com.kindinject.adapter.v189.Minecraft189Mappings.*;
 public final class Minecraft189Hooks implements Opcodes {
     private Minecraft189Hooks() {}
 
+    /** Hook ids left out of {@link #create} because their optional mapping failed the check. */
+    public static java.util.Set<String> unavailable(MappingTable m) {
+        java.util.Set<String> out = new java.util.LinkedHashSet<String>();
+        if (!m.isUsable("net/minecraft/client/network/NetHandlerPlayClient#addToSendQueue")) out.add("packet.send");
+        return out;
+    }
+
     public static List<GameHook> create(MappingTable m) { return create(m, null); }
 
     /**
@@ -60,7 +67,7 @@ public final class Minecraft189Hooks implements Opcodes {
                 }));
 
         MappingTable.Entry sendPacket = m.get("net/minecraft/client/network/NetHandlerPlayClient#addToSendQueue");
-        hooks.add(new CancellableHeadHook("packet.send", sendPacket.owner, sendPacket.name, sendPacket.desc, "onPacketSend", "(Ljava/lang/Object;)Z"));
+        if (m.isUsable(sendPacket.named)) hooks.add(new CancellableHeadHook("packet.send", sendPacket.owner, sendPacket.name, sendPacket.desc, "onPacketSend", "(Ljava/lang/Object;)Z"));
 
         MappingTable.Entry world = m.get(M_RENDER_WORLD_PASS);
         hooks.add(new InsertCallHook("render3d", world.owner, world.name, world.desc, InsertCallHook.Point.TAIL,

@@ -26,6 +26,10 @@ public class ToggleCommand extends Command {
             ChatUtil.sendFormatted(String.format("%sModule not found (&o%s&r)&r", Client.CLIENT_NAME, args.get(1)));
             return;
         }
+        if (!module.isAvailable()) {
+            ChatUtil.sendFormatted(String.format("%s%s is not available in this game&r", Client.CLIENT_NAME, module.getName()));
+            return;
+        }
         boolean changed = true;
         if (args.size() >= 3) {
             String v = args.get(2);

@@ -91,7 +91,14 @@ public final class ModuleManager {
         return out;
     }
 
+    /** Turns the module off and keeps it off: setEnabled(m, true) is ignored from now on (config, keys, GUI, commands). */
+    public void markUnavailable(Module m, String reason) {
+        setEnabled(m, false);
+        m.setUnavailableInternal(reason == null ? "Not available in this game" : reason);
+    }
+
     public void setEnabled(Module m, boolean enabled) {
+        if (enabled && !m.isAvailable()) return;
         if (m.isEnabled() == enabled) return;
         try {
             if (enabled) m.onEnable(); else m.onDisable();
