@@ -29,10 +29,6 @@ public class ModuleCommand extends Command {
     public void runCommand(ArrayList<String> args) {
         Module module = Client.get().modules().get(args.get(0));
         if (module == null) return;
-        if (!module.isAvailable()) {
-            ChatUtil.sendFormatted(String.format("%s%s is not available in this game&r", Client.CLIENT_NAME, module.getName()));
-            return;
-        }
         if (args.size() >= 2) {
             Setting<?> setting = findSetting(module, args.get(1));
             if (setting == null) {

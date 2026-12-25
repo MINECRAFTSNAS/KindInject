@@ -79,16 +79,10 @@ public final class Minecraft189Mappings {
      * The table for the names this game runs with. Obfuscated: the table below. Forge 1.8.9 runs with SRG names:
      * the bundled overlay generated from the official mapping files (see the mapping tests).
      */
-    /**
-     * Entries only the packet hook uses. They may be missing (for example in the obfuscated table), so a
-     * failed check disables that hook and the modules that need it instead of stopping the injection.
-     */
-    public static final String[] OPTIONAL = { "net/minecraft/client/network/NetHandlerPlayClient#addToSendQueue", F_SEND_QUEUE };
-
     public static MappingTable create(RuntimeNames names) {
-        if (names == null || names == RuntimeNames.OBFUSCATED) return create().optional(OPTIONAL);
+        if (names == null || names == RuntimeNames.OBFUSCATED) return create();
         if (names != RuntimeNames.SRG) throw new IllegalArgumentException("Minecraft 1.8.9 does not run with " + names.label() + " names");
-        return MappingTable.overlayResource(create().optional(OPTIONAL), OVERLAY_NAMESPACE, Minecraft189Mappings.class, OVERLAY_RESOURCE);
+        return MappingTable.overlayResource(create(), OVERLAY_NAMESPACE, Minecraft189Mappings.class, OVERLAY_RESOURCE);
     }
 
     public static MappingTable create() {

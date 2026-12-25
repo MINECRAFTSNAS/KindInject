@@ -153,7 +153,6 @@ public final class ClickGUIManager {
         if (portableKey < 0) return;
         for (Module m : modules.all()) {
             if (m.getKeyBind() == portableKey) {
-                if (!m.isAvailable()) { toasts.post(Toasts.Kind.INFO, m.getName(), "Not available in this game"); continue; }
                 modules.toggle(m);
                 toasts.post(Toasts.Kind.INFO, m.getName(), m.isEnabled() ? "Enabled" : "Disabled");
             }

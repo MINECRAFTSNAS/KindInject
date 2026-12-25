@@ -21,10 +21,6 @@ public class Blink extends Module {
         super("Blink", "Holds outgoing packets", Category.MOVEMENT, false);
     }
 
-    /** Without the packet hook (for example vanilla 1.8.9) the module is greyed out and cannot be turned on. */
-    @Override
-    public String[] requiredHooks() { return new String[] { "packet.send" }; }
-
     @Override
     public void onEnable() {
         BlinkManager bm = Client.get().blinkManager();

@@ -49,10 +49,6 @@ public final class MappingTable {
 
     private final String namespace;
     private final Map<String, Entry> entries = new LinkedHashMap<String, Entry>();
-    /** Entries the client can run without: a failed check disables what needs them instead of the whole injection. */
-    private final java.util.Set<String> optional = new java.util.LinkedHashSet<String>();
-    /** Entries that failed the last {@link #verify} run. */
-    private final java.util.Set<String> unusable = new java.util.LinkedHashSet<String>();
 
     public MappingTable(String namespace) { this.namespace = namespace; }
 
@@ -91,17 +87,6 @@ public final class MappingTable {
 
     public boolean has(String named) { return entries.containsKey(named); }
 
-    /** Marks entries as optional (see {@link #requiredProblems}). Unknown names are ignored. */
-    public MappingTable optional(String... named) {
-        for (String n : named) optional.add(n);
-        return this;
-    }
-
-    public boolean isOptional(String named) { return optional.contains(named); }
-
-    /** False when the entry failed the last {@link #verify} run (or is not in the table). */
-    public boolean isUsable(String named) { return entries.containsKey(named) && !unusable.contains(named); }
-
     // ---- other runtime name sets (Forge SRG / Mojang names) ---------------------------------------
 
     /** Maps an obfuscated internal class name to its name in another runtime name set (null = unchanged). */
@@ -116,7 +101,6 @@ public final class MappingTable {
      */
     public MappingTable remap(String newNamespace, ClassNamer classes, MemberNamer members) {
         MappingTable t = new MappingTable(newNamespace);
-        t.optional.addAll(optional);
         for (Entry e : entries.values()) {
             String owner = mapClass(classes, e.owner);
             if (e.kind == Kind.CLASS) { t.put(new Entry(Kind.CLASS, e.named, owner, owner, null, false)); continue; }
@@ -168,10 +152,8 @@ public final class MappingTable {
             if (p.length == 4) rows.put(p[0], p);
         }
         MappingTable t = new MappingTable(namespace);
-        t.optional.addAll(base.optional);
         for (Entry e : base.entries.values()) {
             String[] p = rows.get(e.named);
-            if (p == null && base.optional.contains(e.named)) { t.put(e); continue; } // fails verify, so it is skipped
             if (p == null) throw new HookException("Runtime name overlay " + namespace + " has no entry for " + e.named);
             t.put(new Entry(e.kind, e.named, p[1], p[2], "-".equals(p[3]) ? null : p[3], e.isStatic));
         }
@@ -210,47 +192,23 @@ public final class MappingTable {
      */
     public List<String> verify(ClassLoader gameLoader) {
         List<String> problems = new ArrayList<String>();
-        unusable.clear();
         for (Entry e : entries.values()) {
-            String p = check(e, gameLoader);
-            if (p != null) { problems.add(p); unusable.add(e.named); }
+            try {
+                Class<?> owner = Class.forName(e.owner.replace('/', '.'), false, gameLoader);
+                if (e.kind == Kind.METHOD && "<init>".equals(e.name)) {
+                    if (findConstructor(owner, e.desc) == null) problems.add("missing " + e);
+                } else if (e.kind == Kind.METHOD) {
+                    if (findMethod(owner, e.name, e.desc, e.isStatic) == null) problems.add("missing " + e);
+                } else if (e.kind == Kind.FIELD) {
+                    if (findField(owner, e.name, e.desc) == null) problems.add("missing " + e);
+                }
+            } catch (ClassNotFoundException ex) {
+                problems.add("class not loadable " + e);
+            } catch (LinkageError ex) {
+                problems.add("linkage error " + e + ": " + ex);
+            }
         }
         return problems;
-    }
-
-    /**
-     * Like {@link #verify} (and updates {@link #isUsable} the same way), but returns only the problems of
-     * required entries. Optional entries that fail are listed in {@code skipped} when it is not null.
-     */
-    public List<String> requiredProblems(ClassLoader gameLoader, List<String> skipped) {
-        List<String> required = new ArrayList<String>();
-        unusable.clear();
-        for (Entry e : entries.values()) {
-            String p = check(e, gameLoader);
-            if (p == null) continue;
-            unusable.add(e.named);
-            if (optional.contains(e.named)) { if (skipped != null) skipped.add(p); }
-            else required.add(p);
-        }
-        return required;
-    }
-
-    private static String check(Entry e, ClassLoader gameLoader) {
-        try {
-            Class<?> owner = Class.forName(e.owner.replace('/', '.'), false, gameLoader);
-            if (e.kind == Kind.METHOD && "<init>".equals(e.name)) {
-                if (findConstructor(owner, e.desc) == null) return "missing " + e;
-            } else if (e.kind == Kind.METHOD) {
-                if (findMethod(owner, e.name, e.desc, e.isStatic) == null) return "missing " + e;
-            } else if (e.kind == Kind.FIELD) {
-                if (findField(owner, e.name, e.desc) == null) return "missing " + e;
-            }
-            return null;
-        } catch (ClassNotFoundException ex) {
-            return "class not loadable " + e;
-        } catch (LinkageError ex) {
-            return "linkage error " + e + ": " + ex;
-        }
     }
 
     /** Finds a method declared on {@code owner} or a superclass with the exact runtime descriptor. */

@@ -20,13 +20,6 @@ import static com.kindinject.adapter.v12111.Minecraft12111Mappings.*;
 public final class Minecraft12111Hooks implements Opcodes {
     private Minecraft12111Hooks() {}
 
-    /** Hook ids left out of {@link #create} because their optional mapping failed the check. */
-    public static java.util.Set<String> unavailable(MappingTable m) {
-        java.util.Set<String> out = new java.util.LinkedHashSet<String>();
-        if (!m.isUsable("net/minecraft/client/multiplayer/ClientPacketListener#send")) out.add("packet.send");
-        return out;
-    }
-
     public static List<GameHook> create(MappingTable m) { return create(m, null); }
 
     /** @param guiOwner runtime class whose render(GuiGraphics, DeltaTracker) draws the HUD; null = Gui */
@@ -71,7 +64,7 @@ public final class Minecraft12111Hooks implements Opcodes {
                 InsertCallHook.bridgeCall("onRender3D", "()V")));
 
         MappingTable.Entry sendPacket = m.get("net/minecraft/client/multiplayer/ClientPacketListener#send");
-        if (m.isUsable(sendPacket.named)) hooks.add(new CancellableHeadHook("packet.send", sendPacket.owner, sendPacket.name, sendPacket.desc, "onPacketSend", "(Ljava/lang/Object;)Z"));
+        hooks.add(new CancellableHeadHook("packet.send", sendPacket.owner, sendPacket.name, sendPacket.desc, "onPacketSend", "(Ljava/lang/Object;)Z"));
 
         // ClientPacketListener.sendChat(String): "if (HookBridge.onChatSend(msg)) return;"
         // ChatScreen sends every non-"/" line through here, so ".bind ..." never leaves the client.

@@ -112,22 +112,4 @@ class ModuleCommandsTest {
         client.config().reset();
         assertFalse(demo.isHidden());
     }
-
-    @Test
-    void unavailableModuleStaysOff() {
-        client.modules().markUnavailable(demo, "no hook");
-        assertFalse(demo.isAvailable());
-        send(".toggle Demo");
-        assertFalse(demo.isEnabled());
-        send(".Demo Bar false");
-        assertTrue(demo.flag.get());
-        client.modules().setEnabled(demo, true);
-        assertFalse(demo.isEnabled());
-        java.util.Map<String, Object> root = client.config().snapshot();
-        @SuppressWarnings("unchecked") java.util.Map<String, Object> e =
-                (java.util.Map<String, Object>) ((java.util.Map<String, Object>) root.get("modules")).get(demo.id());
-        e.put("enabled", true);
-        client.config().apply(root);
-        assertFalse(demo.isEnabled());
-    }
 }

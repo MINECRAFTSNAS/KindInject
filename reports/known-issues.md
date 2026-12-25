@@ -33,4 +33,4 @@
 
 - 2026-12-25: HUD hides while the F3 debug screen is open (`GameBridge.isDebugScreenOpen`: 1.8.9 `GameSettings.showDebugInfo`, 1.21.11 `Minecraft.getDebugOverlay().showDebugScreen()`). Names checked against the real client jars and official mappings; overlay lines added by hand because the mapping tests currently fail on entries outside this change. Not yet verified in a running game.
 
-- 2026-12-25：用户报告原版 1.8.9 注入停在映射校验（`NetHandlerPlayClient#addToSendQueue`、`EntityPlayerSP#sendQueue` 在原版混淆环境下找不到类）。这两条来自用户的 Blink 提交 6c5beda。处理（同日）：映射表支持可选条目，packet 相关条目标为可选；找不到时跳过 packet.send 钩子、注入继续，需要该钩子的模块（Blink，`requiredHooks()`）变灰，无法开启、无法打开设置，配置里的 enabled=true 也会被忽略。模拟环境原版 1.8.9 已注入成功，真实原版游戏未测。
+- 2026-12-25：用户报告原版 1.8.9 注入停在映射校验（`NetHandlerPlayClient#addToSendQueue`、`EntityPlayerSP#sendQueue` 在原版混淆环境下找不到类）。这两条来自用户的 Blink 提交 6c5beda，按约定不由我们修复；Forge 1.8.9 不受影响。

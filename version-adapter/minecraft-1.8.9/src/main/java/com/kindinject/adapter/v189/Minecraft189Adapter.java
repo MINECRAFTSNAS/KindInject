@@ -38,16 +38,9 @@ public final class Minecraft189Adapter implements MinecraftAdapter {
     public MappingTable mappings() { return mappings; }
 
     public boolean detect() {
-        List<String> skipped = new java.util.ArrayList<String>();
-        List<String> problems = mappings.requiredProblems(ctx.gameClassLoader(), skipped);
+        List<String> problems = mappings.verify(ctx.gameClassLoader());
         for (String p : problems) ctx.log().warn("1.8.9 mapping check: " + p);
-        for (String p : skipped) ctx.log().warn("1.8.9 optional mapping not found, its feature is disabled: " + p);
         return problems.isEmpty();
-    }
-
-    @Override
-    public java.util.Set<String> unavailableHooks() {
-        return Minecraft189Hooks.unavailable(mappings);
     }
 
     public boolean initialize() {
