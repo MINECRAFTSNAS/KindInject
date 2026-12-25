@@ -58,7 +58,7 @@
 1. 1.8.9：`Gui.drawRect` / `FontRenderer` 在 GuiIngame 尾部与 GuiScreen 中的 GL 状态（颜色、混合）是否完全正确。
 2. 1.21.11：通过 `GuiGraphics.fill/drawString` 延迟提交的绘制在 HUD 与 Screen 中的层级与透明度。
 3. 真实 LWJGL2 / GLFW 输入下右 Shift 的按下、重复与焦点行为。
-4. Windows 上的进程扫描（PowerShell CIM 命令行读取）、`javaw.exe` 识别与 Swing 界面实际观感。
+4. Windows 上的进程扫描（2026-12-25 起不再用 PowerShell，改为并行 attach）、`javaw.exe` 识别与 Swing 界面实际观感。
 5. 官方启动器自带 Java 运行时下的 Attach 行为。
 
 建议测试清单：启动原版 → `--list` 确认识别 → Inject → 标题界面与进入世界后分别按右 Shift → 切换五个分类 → 点击 Demo Module → 拖动窗口 → 改变窗口大小/GUI 缩放 → 检查 `.minecraft/logs/latest.log`。

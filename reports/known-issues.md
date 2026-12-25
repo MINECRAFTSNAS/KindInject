@@ -11,7 +11,7 @@
 | 7 | 目标用 `-XX:-EnableDynamicAgentLoading` 或 `-XX:+DisableAttachMechanism` 启动 | 无法注入 | 按设计如实报错，不绕过 |
 | 8 | 若 Hook 已安装但后续阶段失败，同一进程内不会重新安装 Hook | 需重启游戏后重试 | 防止重复转换的安全设计 |
 | 9 | 游戏仍在启动时注入，Agent 最多等待 60 秒（主类加载）+ 20 秒（首个 tick） | 超时则报告失败阶段 | 可在进入标题界面后注入 |
-| 10 | Windows 上读取完整命令行依赖 PowerShell `Get-CimInstance` | 被策略禁用时只用 JVM 自报的命令行 | 有回退 |
+| 10 | （已修复 2026-12-25）进程扫描曾逐个调用 PowerShell，Windows 上要 30 秒到 1 分钟 | 去掉 PowerShell，改为并行 attach 读取 JVM 自身属性，每个 JVM 限时 6 秒；Linux 上扫描约 0.2 秒，Windows 未实测 | 已修复 |
 | 11 | 1.8.9 版本确认依赖客户端 JAR 路径含 `1.8.9`，否则采用启动参数 `--version` | 改名的版本目录需要参数一致 | 结构校验（32 项映射）仍会把关 |
 
 | 12 | 1.8.9 原版的成就/教程提示（如 “Press 'E'”）画在 ClickGUI 之上 | 遮挡右上角一小块 | 原版绘制顺序，暂不处理 |
@@ -32,3 +32,5 @@
 - Fixed in 0.1.1: false "Target JVM refused to load the agent: 0" on Windows when injecting a Java 8 (1.8.9) game. The agent stays loaded in a game where this happened; restart the game before injecting again for a clean run.
 
 - 2026-12-25: HUD hides while the F3 debug screen is open (`GameBridge.isDebugScreenOpen`: 1.8.9 `GameSettings.showDebugInfo`, 1.21.11 `Minecraft.getDebugOverlay().showDebugScreen()`). Names checked against the real client jars and official mappings; overlay lines added by hand because the mapping tests currently fail on entries outside this change. Not yet verified in a running game.
+
+- 2026-12-25：用户报告原版 1.8.9 注入停在映射校验（`NetHandlerPlayClient#addToSendQueue`、`EntityPlayerSP#sendQueue` 在原版混淆环境下找不到类）。这两条来自用户的 Blink 提交 6c5beda，按约定不由我们修复；Forge 1.8.9 不受影响。
