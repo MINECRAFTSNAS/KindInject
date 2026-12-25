@@ -19,6 +19,9 @@ public interface GameBridge {
     /** Holds or releases the game's sprint key, as if the player pressed it. */
     default void setSprintKeyDown(boolean down) {}
 
+    /** True while the F3 debug screen is shown. */
+    default boolean isDebugScreenOpen() { return false; }
+
     default void sendPacketNoEvent(Object packetHandle) {}
 
     default PacketKind classifyPacket(Object packetHandle) {

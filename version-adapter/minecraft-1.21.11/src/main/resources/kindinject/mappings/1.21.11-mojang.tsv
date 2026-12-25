@@ -18,6 +18,7 @@ net/minecraft/client/multiplayer/ClientPacketListener	net/minecraft/client/multi
 net/minecraft/network/chat/MutableComponent	net/minecraft/network/chat/MutableComponent	net/minecraft/network/chat/MutableComponent	-
 net/minecraft/client/Options	net/minecraft/client/Options	net/minecraft/client/Options	-
 net/minecraft/client/KeyMapping	net/minecraft/client/KeyMapping	net/minecraft/client/KeyMapping	-
+net/minecraft/client/gui/components/DebugScreenOverlay	net/minecraft/client/gui/components/DebugScreenOverlay	net/minecraft/client/gui/components/DebugScreenOverlay	-
 net/minecraft/client/Minecraft#getInstance	net/minecraft/client/Minecraft	getInstance	()Lnet/minecraft/client/Minecraft;
 net/minecraft/client/Minecraft#tick	net/minecraft/client/Minecraft	tick	()V
 net/minecraft/client/Minecraft#setScreen	net/minecraft/client/Minecraft	setScreen	(Lnet/minecraft/client/gui/screens/Screen;)V
@@ -63,4 +64,6 @@ net/minecraft/client/multiplayer/ClientPacketListener#sendChat	net/minecraft/cli
 net/minecraft/client/Minecraft#options	net/minecraft/client/Minecraft	options	Lnet/minecraft/client/Options;
 net/minecraft/client/Options#keySprint	net/minecraft/client/Options	keySprint	Lnet/minecraft/client/KeyMapping;
 net/minecraft/client/KeyMapping#setDown	net/minecraft/client/KeyMapping	setDown	(Z)V
+net/minecraft/client/Minecraft#getDebugOverlay	net/minecraft/client/Minecraft	getDebugOverlay	()Lnet/minecraft/client/gui/components/DebugScreenOverlay;
+net/minecraft/client/gui/components/DebugScreenOverlay#showDebugScreen	net/minecraft/client/gui/components/DebugScreenOverlay	showDebugScreen	()Z
 net/minecraft/client/multiplayer/ClientPacketListener#send	net/minecraft/client/multiplayer/ClientPacketListener	send	(Lnet/minecraft/network/protocol/Packet;)V

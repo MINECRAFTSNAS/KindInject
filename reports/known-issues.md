@@ -30,3 +30,5 @@
 
 - Fixed in 0.2.0: 1.21.11 注入 VerifyError（HUD Hook 在返回处读局部变量）；退出时保存配置 `NoClassDefFoundError`。
 - Fixed in 0.1.1: false "Target JVM refused to load the agent: 0" on Windows when injecting a Java 8 (1.8.9) game. The agent stays loaded in a game where this happened; restart the game before injecting again for a clean run.
+
+- 2026-12-25: HUD hides while the F3 debug screen is open (`GameBridge.isDebugScreenOpen`: 1.8.9 `GameSettings.showDebugInfo`, 1.21.11 `Minecraft.getDebugOverlay().showDebugScreen()`). Names checked against the real client jars and official mappings; overlay lines added by hand because the mapping tests currently fail on entries outside this change. Not yet verified in a running game.

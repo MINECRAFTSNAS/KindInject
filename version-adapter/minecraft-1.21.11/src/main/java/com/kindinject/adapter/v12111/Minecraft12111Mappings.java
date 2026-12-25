@@ -31,6 +31,7 @@ public final class Minecraft12111Mappings {
     public static final String MUTABLE_COMPONENT = "net/minecraft/network/chat/MutableComponent";
     public static final String OPTIONS = "net/minecraft/client/Options";
     public static final String KEY_MAPPING = "net/minecraft/client/KeyMapping";
+    public static final String DEBUG_OVERLAY = "net/minecraft/client/gui/components/DebugScreenOverlay";
 
     public static final String M_GET_INSTANCE = MINECRAFT + "#getInstance";
     public static final String M_TICK = MINECRAFT + "#tick";
@@ -77,6 +78,8 @@ public final class Minecraft12111Mappings {
     public static final String F_OPTIONS = MINECRAFT + "#options";
     public static final String F_KEY_SPRINT = OPTIONS + "#keySprint";
     public static final String M_SET_DOWN = KEY_MAPPING + "#setDown";
+    public static final String M_GET_DEBUG_OVERLAY = MINECRAFT + "#getDebugOverlay";
+    public static final String M_SHOW_DEBUG_SCREEN = DEBUG_OVERLAY + "#showDebugScreen";
 
     public static final String OVERLAY_NAMESPACE = "official-1.21.11 (Forge/NeoForge: Mojang names)";
     public static final String OVERLAY_RESOURCE = "/kindinject/mappings/1.21.11-mojang.tsv";
@@ -98,7 +101,7 @@ public final class Minecraft12111Mappings {
                 .cls(COMPONENT, "yh").cls(KEY_EVENT, "gzb").cls(MOUSE_EVENT, "gzc").cls(DELTA_TRACKER, "gez")
                 .cls(CHAR_EVENT, "gyy").cls(WINDOW, "fyk")
                 .cls(LOCAL_PLAYER, "hnh").cls(PACKET_LISTENER, "hig").cls(MUTABLE_COMPONENT, "yw")
-                .cls(OPTIONS, "gfo").cls(KEY_MAPPING, "gfh")
+                .cls(OPTIONS, "gfo").cls(KEY_MAPPING, "gfh").cls(DEBUG_OVERLAY, "gjm")
                 .staticMethod(M_GET_INSTANCE, "gfj", "V", "()Lgfj;")
                 .method(M_TICK, "gfj", "x", "()V")
                 .method(M_SET_SCREEN, "gfj", "a", "(Lgsb;)V")
@@ -144,6 +147,8 @@ public final class Minecraft12111Mappings {
                 .field(F_OPTIONS, "gfj", "k", "Lgfo;")
                 .field(F_KEY_SPRINT, "gfo", "y", "Lgfh;")
                 .method(M_SET_DOWN, "gfh", "a", "(Z)V")
+                .method(M_GET_DEBUG_OVERLAY, "gfj", "aT", "()Lgjm;")
+                .method(M_SHOW_DEBUG_SCREEN, "gjm", "b", "()Z")
                 .method("net/minecraft/client/multiplayer/ClientPacketListener#send",
                         "hig", "send",
                         "(Lnet/minecraft/network/protocol/Packet;)V");

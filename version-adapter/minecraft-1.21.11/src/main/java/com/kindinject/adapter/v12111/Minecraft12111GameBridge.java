@@ -14,7 +14,7 @@ import static com.kindinject.adapter.v12111.Minecraft12111Mappings.*;
 final class Minecraft12111GameBridge implements GameBridge {
     private final Object minecraft;
     private final Field player, connection, options, keySprint;
-    private final Method displayMessage, sendChat, literal, setDown;
+    private final Method displayMessage, sendChat, literal, setDown, getDebugOverlay, showDebugScreen;
 
     private Class<?> keepAliveClass;
     private Class<?> chatMessageClass;
@@ -31,6 +31,8 @@ final class Minecraft12111GameBridge implements GameBridge {
         this.sendChat = m.resolveMethod(cl, M_SEND_CHAT);
         this.literal = m.resolveMethod(cl, M_LITERAL);
         this.setDown = m.resolveMethod(cl, M_SET_DOWN);
+        this.getDebugOverlay = m.resolveMethod(cl, M_GET_DEBUG_OVERLAY);
+        this.showDebugScreen = m.resolveMethod(cl, M_SHOW_DEBUG_SCREEN);
 
         try {
             this.keepAliveClass = Class.forName("net.minecraft.network.protocol.play.ServerboundKeepAlivePacket", false, cl);
@@ -64,6 +66,12 @@ final class Minecraft12111GameBridge implements GameBridge {
         if (o == null) return;
         Object key = Reflect.get(keySprint, o);
         if (key != null) Reflect.call(setDown, key, down);
+    }
+
+    /** minecraft.getDebugOverlay().showDebugScreen() */
+    public boolean isDebugScreenOpen() {
+        Object overlay = Reflect.call(getDebugOverlay, minecraft);
+        return overlay != null && Boolean.TRUE.equals(Reflect.call(showDebugScreen, overlay));
     }
 
     @Override

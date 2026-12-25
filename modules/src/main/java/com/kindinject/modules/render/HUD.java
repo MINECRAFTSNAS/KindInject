@@ -1,6 +1,7 @@
 package com.kindinject.modules.render;
 
 import com.kindinject.client.Client;
+import com.kindinject.client.game.GameBridge;
 import com.kindinject.client.util.ColorUtil;
 import com.kindinject.client.module.Category;
 import com.kindinject.client.module.Module;
@@ -85,6 +86,8 @@ public class HUD extends Module {
     public void onRender2D(Object renderer) {
         if (!(renderer instanceof GuiRenderer)) return;
         GuiRenderer r = (GuiRenderer) renderer;
+        GameBridge bridge = Client.get().gameBridge();
+        if (bridge != null && bridge.isDebugScreenOpen()) return; // Myau: hide while F3 is open
         updateActiveModules(r);
         if (activeModules.isEmpty()) return;
 

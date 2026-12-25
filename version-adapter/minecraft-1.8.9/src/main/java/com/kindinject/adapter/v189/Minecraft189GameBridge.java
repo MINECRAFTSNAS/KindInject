@@ -15,7 +15,7 @@ import static com.kindinject.adapter.v189.Minecraft189Mappings.*;
 /** GameBridge for 1.8.9. All handles are resolved once here; calls must run on the game thread. */
 final class Minecraft189GameBridge implements GameBridge {
     private final Object minecraft;
-    private final Field thePlayer, gameSettings, keySprint, pressed;
+    private final Field thePlayer, gameSettings, keySprint, pressed, showDebug;
     private final Method addChat, sendChat;
     private final Constructor<?> chatText;
 
@@ -30,6 +30,7 @@ final class Minecraft189GameBridge implements GameBridge {
         this.gameSettings = m.resolveField(cl, F_GAME_SETTINGS);
         this.keySprint = m.resolveField(cl, F_KEY_SPRINT);
         this.pressed = m.resolveField(cl, F_KEY_PRESSED);
+        this.showDebug = m.resolveField(cl, F_SHOW_DEBUG);
         this.addChat = m.resolveMethod(cl, M_ADD_CHAT);
         this.sendChat = m.resolveMethod(cl, M_SEND_CHAT);
         MappingTable.Entry init = m.get(M_CHAT_TEXT_INIT);
@@ -74,6 +75,17 @@ final class Minecraft189GameBridge implements GameBridge {
             pressed.setBoolean(key, down);
         } catch (IllegalAccessException e) {
             throw new HookException("Cannot set sprint key", e);
+        }
+    }
+
+    /** gameSettings.showDebugInfo */
+    public boolean isDebugScreenOpen() {
+        Object settings = Reflect.get(gameSettings, minecraft);
+        if (settings == null) return false;
+        try {
+            return showDebug.getBoolean(settings);
+        } catch (IllegalAccessException e) {
+            return false;
         }
     }
 
