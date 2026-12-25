@@ -1,6 +1,7 @@
 package com.kindinject.client.command;
 
 import com.kindinject.client.Client;
+import com.kindinject.client.command.commands.ModuleCommand;
 import com.kindinject.client.event.ChatSendEvent;
 import com.kindinject.client.util.ChatUtil;
 
@@ -29,6 +30,16 @@ public class CommandManager {
             for (Command command : this.commands) {
                 for (String name : command.names) {
                     if (params.get(0).equalsIgnoreCase(name)) {
+                        command.runCommand(arrayList);
+                        return;
+                    }
+                }
+            }
+            // Myau's ModuleCommand lists every module name; ours are loaded later, so look them up here.
+            Client c = Client.get();
+            if (c != null && c.modules().get(params.get(0)) != null) {
+                for (Command command : this.commands) {
+                    if (command instanceof ModuleCommand) {
                         command.runCommand(arrayList);
                         return;
                     }

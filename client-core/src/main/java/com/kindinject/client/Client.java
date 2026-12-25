@@ -3,6 +3,11 @@ package com.kindinject.client;
 import com.kindinject.client.command.CommandManager;
 import com.kindinject.client.command.commands.BindCommand;
 import com.kindinject.client.command.commands.ConfigCommand;
+import com.kindinject.client.command.commands.HelpCommand;
+import com.kindinject.client.command.commands.HideCommand;
+import com.kindinject.client.command.commands.ModuleCommand;
+import com.kindinject.client.command.commands.ShowCommand;
+import com.kindinject.client.command.commands.ToggleCommand;
 import com.kindinject.client.config.ConfigManager;
 import com.kindinject.client.event.ChatSendEvent;
 import com.kindinject.client.event.Event;
@@ -67,6 +72,11 @@ public final class Client {
         });
         commandManager.commands.add(new BindCommand());
         commandManager.commands.add(new ConfigCommand());
+        commandManager.commands.add(new ToggleCommand());
+        commandManager.commands.add(new HideCommand());
+        commandManager.commands.add(new ShowCommand());
+        commandManager.commands.add(new HelpCommand());
+        commandManager.commands.add(new ModuleCommand());
     }
 
     /** Creates the singleton. @throws IllegalStateException when already created */

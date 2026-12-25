@@ -35,7 +35,7 @@ class CommandManagerTest {
             public void sendChat(String text) { sent.add(text); }
         });
         manager = client.commands();
-        manager.commands.add(new Command(new ArrayList<>(Arrays.asList("toggle", "t"))) {
+        manager.commands.add(new Command(new ArrayList<>(Arrays.asList("probe", "p"))) {
             public void runCommand(ArrayList<String> args) { runs.add(args); }
         });
     }
@@ -49,9 +49,9 @@ class CommandManagerTest {
 
     @Test
     void runsByNameAndAliasIgnoringCaseWithNameFirst() {
-        assertTrue(send(".toggle Sprint"));
-        assertTrue(send(".T   Fly  now"));
-        assertEquals("[[toggle, Sprint], [T, Fly, now]]", runs.toString());
+        assertTrue(send(".probe Sprint"));
+        assertTrue(send(".P   Fly  now"));
+        assertEquals("[[probe, Sprint], [P, Fly, now]]", runs.toString());
         assertTrue(printed.isEmpty());
     }
 
