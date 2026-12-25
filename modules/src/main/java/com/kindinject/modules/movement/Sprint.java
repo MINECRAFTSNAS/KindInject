@@ -12,7 +12,7 @@ import com.kindinject.client.module.Module;
 public class Sprint extends Module {
 
     public Sprint() {
-        super("Sprint", "Always sprint", Category.MOVEMENT, true);
+        super("Sprint", "Always sprint", Category.MOVEMENT, false);
     }
 
     private static GameBridge bridge() {

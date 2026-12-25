@@ -13,6 +13,7 @@ import org.objectweb.asm.tree.MethodNode;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import static com.kindinject.adapter.v189.Minecraft189Mappings.*;
 
@@ -57,6 +58,9 @@ public final class Minecraft189Hooks implements Opcodes {
                         return l;
                     }
                 }));
+
+        MappingTable.Entry sendPacket = m.get("net/minecraft/client/network/NetHandlerPlayClient#addToSendQueue");
+        hooks.add(new CancellableHeadHook("packet.send", sendPacket.owner, sendPacket.name, sendPacket.desc, "onPacketSend", "(Ljava/lang/Object;)Z"));
 
         MappingTable.Entry world = m.get(M_RENDER_WORLD_PASS);
         hooks.add(new InsertCallHook("render3d", world.owner, world.name, world.desc, InsertCallHook.Point.TAIL,

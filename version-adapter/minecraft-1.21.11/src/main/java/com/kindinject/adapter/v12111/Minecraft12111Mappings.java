@@ -143,6 +143,9 @@ public final class Minecraft12111Mappings {
                 .method(M_SEND_CHAT, "hig", "c", "(Ljava/lang/String;)V")
                 .field(F_OPTIONS, "gfj", "k", "Lgfo;")
                 .field(F_KEY_SPRINT, "gfo", "y", "Lgfh;")
-                .method(M_SET_DOWN, "gfh", "a", "(Z)V");
+                .method(M_SET_DOWN, "gfh", "a", "(Z)V")
+                .method("net/minecraft/client/multiplayer/ClientPacketListener#send",
+                        "hig", "send",
+                        "(Lnet/minecraft/network/protocol/Packet;)V");
     }
 }

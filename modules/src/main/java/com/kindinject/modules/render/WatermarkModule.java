@@ -16,7 +16,7 @@ public final class WatermarkModule extends Module {
     public final BooleanSetting showVersion = addSetting(new BooleanSetting("Show Version", true));
 
     public WatermarkModule(String versionLabel) {
-        super("HUD Watermark", "Shows the client name on the HUD", Category.RENDER);
+        super("HUD Watermark", "Shows the client name on the HUD", Category.RENDER, true);
         this.text = versionLabel;
     }
 

@@ -7,7 +7,9 @@ import com.kindinject.client.config.ConfigManager;
 import com.kindinject.client.event.ChatSendEvent;
 import com.kindinject.client.event.Event;
 import com.kindinject.client.event.EventListener;
+import com.kindinject.client.event.PacketEvent;
 import com.kindinject.client.game.GameBridge;
+import com.kindinject.client.management.BlinkManager;
 import com.kindinject.client.module.Module;
 import com.kindinject.client.module.ModuleManager;
 
@@ -27,10 +29,12 @@ public final class Client {
     private final ModuleManager moduleManager;
     private final ConfigManager config;
     private final CommandManager commandManager = new CommandManager();
+    private final BlinkManager blinkManager;
     private volatile GameBridge gameBridge;
     private volatile boolean running;
 
     private Client(ClientContext context) {
+        this.blinkManager = new BlinkManager();
         this.context = context;
         final ClientLogger log = context.logger();
         this.eventBus = new EventBus(new EventBus.ErrorHandler() {
@@ -51,6 +55,16 @@ public final class Client {
         this.eventBus.subscribe(ChatSendEvent.class, new EventListener<ChatSendEvent>() {
             public void on(ChatSendEvent e) { commandManager.onChatSend(e); }
         });
+        this.eventBus.subscribe(PacketEvent.class, new EventListener<PacketEvent>() {
+            public void on(PacketEvent e) {
+                if (e.getType() != PacketEvent.Type.SEND) {
+                    return;
+                }
+                if (blinkManager.offerPacket(e.getPacketHandle())){
+                    e.cancel();
+                }
+            }
+        });
         commandManager.commands.add(new BindCommand());
         commandManager.commands.add(new ConfigCommand());
     }
@@ -66,6 +80,7 @@ public final class Client {
 
     public static Client get() { return instance; }
 
+    public BlinkManager blinkManager() {return blinkManager;}
     public ClientContext context() { return context; }
     public EventBus eventBus() { return eventBus; }
     public ModuleManager modules() { return moduleManager; }

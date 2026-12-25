@@ -9,6 +9,7 @@ public interface HookListener {
 
     /** The player is about to send a chat line. @return true to cancel sending it */
     boolean onChatSend(String message);
+    boolean onPacketSend(Object packet);
 
     void screenRender(Object screen, Object graphics, int mouseX, int mouseY, float partialTicks);
     boolean screenMouseClicked(Object screen, double x, double y, int button);

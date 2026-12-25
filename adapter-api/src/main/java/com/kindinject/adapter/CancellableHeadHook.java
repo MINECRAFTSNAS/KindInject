@@ -26,14 +26,19 @@ import org.objectweb.asm.tree.VarInsnNode;
  */
 public final class CancellableHeadHook implements GameHook, Opcodes {
 
-    private final String id, owner, name, desc, bridgeMethod;
+    private final String id, owner, name, desc, bridgeMethod, bridgeDescOverride;
 
     public CancellableHeadHook(String id, String owner, String name, String desc, String bridgeMethod) {
+        this(id, owner, name, desc, bridgeMethod, null);
+    }
+
+    public CancellableHeadHook(String id, String owner, String name, String desc, String bridgeMethod, String bridgeDescOverride) {
         this.id = id;
         this.owner = owner;
         this.name = name;
         this.desc = desc;
         this.bridgeMethod = bridgeMethod;
+        this.bridgeDescOverride = bridgeDescOverride;
     }
 
     public String id() { return id; }
@@ -53,6 +58,9 @@ public final class CancellableHeadHook implements GameHook, Opcodes {
     }
 
     private String bridgeDesc() {
+        if (bridgeDescOverride != null){
+            return bridgeDescOverride;
+        }
         return "(" + Type.getArgumentTypes(desc)[0].getDescriptor() + ")Z";
     }
 

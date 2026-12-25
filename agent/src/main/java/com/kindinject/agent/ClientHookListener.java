@@ -5,13 +5,7 @@ import com.kindinject.bridge.HookListener;
 import com.kindinject.clickgui.ClickGUIManager;
 import com.kindinject.clickgui.GuiRenderer;
 import com.kindinject.client.Client;
-import com.kindinject.client.event.ChatSendEvent;
-import com.kindinject.client.event.KeyEvent;
-import com.kindinject.client.event.Render2DEvent;
-import com.kindinject.client.event.Render3DEvent;
-import com.kindinject.client.event.TickEvent;
-import com.kindinject.client.event.WorldEvent;
-import com.kindinject.client.event.PlayerEvent;
+import com.kindinject.client.event.*;
 
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicReference;
@@ -91,6 +85,13 @@ public final class ClientHookListener implements HookListener {
     public boolean onChatSend(String message) {
         if (!client.isRunning() || message == null) return false;
         return client.eventBus().post(new ChatSendEvent(message)).isCancelled();
+    }
+
+    public boolean onPacketSend(Object packet) {
+        if (!client.isRunning() || packet == null) {
+            return false;
+        }
+        return client.eventBus().post(new PacketEvent(PacketEvent.Type.SEND, packet)).isCancelled();
     }
 
     public void screenRender(Object screen, Object graphics, int mouseX, int mouseY, float partialTicks) {

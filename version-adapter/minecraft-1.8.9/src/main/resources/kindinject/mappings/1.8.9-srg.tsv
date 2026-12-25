@@ -56,3 +56,5 @@ net/minecraft/util/ChatComponentText#<init>	net/minecraft/util/ChatComponentText
 net/minecraft/client/Minecraft#gameSettings	net/minecraft/client/Minecraft	field_71474_y	Lnet/minecraft/client/settings/GameSettings;
 net/minecraft/client/settings/GameSettings#keyBindSprint	net/minecraft/client/settings/GameSettings	field_151444_V	Lnet/minecraft/client/settings/KeyBinding;
 net/minecraft/client/settings/KeyBinding#pressed	net/minecraft/client/settings/KeyBinding	field_74513_e	Z
+net/minecraft/client/network/NetHandlerPlayClient#addToSendQueue	net/minecraft/client/network/NetHandlerPlayClient	func_147297_a	(Lnet/minecraft/network/Packet;)V
+net/minecraft/client/entity/EntityPlayerSP#sendQueue	net/minecraft/client/entity/EntityPlayerSP	field_71174_a	Lnet/minecraft/client/network/NetHandlerPlayClient;

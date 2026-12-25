@@ -143,4 +143,25 @@ public final class HookBridge {
         HookListener l = enter("screen.close");
         if (l != null) try { l.screenClosed(screen); } catch (Throwable t) { fail("screen.close", t); }
     }
+
+    public static final ThreadLocal<Boolean> BYPASS = new ThreadLocal<Boolean>(){
+        protected Boolean initialValue() {
+            return Boolean.FALSE;
+        }
+    };
+
+    public static void beginBypass() {
+        BYPASS.set(Boolean.TRUE);
+    }
+
+    public static void endBypass() {
+        BYPASS.set(Boolean.FALSE);
+    }
+
+    public static boolean onPacketSend(Object packet) {
+        if (BYPASS.get()) return false;   // bypass 期间直接放行
+        HookListener l = enter("packet.send");
+        if (l != null) try { return l.onPacketSend(packet); } catch (Throwable t) { fail("packet.send", t); }
+        return false;
+    }
 }

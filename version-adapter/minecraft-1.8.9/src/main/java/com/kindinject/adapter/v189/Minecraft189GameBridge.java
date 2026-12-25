@@ -3,6 +3,7 @@ package com.kindinject.adapter.v189;
 import com.kindinject.adapter.HookException;
 import com.kindinject.adapter.MappingTable;
 import com.kindinject.adapter.Reflect;
+import com.kindinject.client.enums.PacketKind;
 import com.kindinject.client.game.GameBridge;
 
 import java.lang.reflect.Constructor;
@@ -18,6 +19,11 @@ final class Minecraft189GameBridge implements GameBridge {
     private final Method addChat, sendChat;
     private final Constructor<?> chatText;
 
+    private Class<?> keepAliveClass;
+    private Class<?> chatMessageClass;
+    private Class<?> playerMovementClass;
+    private Class<?> confirmTransactionClass;
+
     Minecraft189GameBridge(ClassLoader cl, MappingTable m, Object minecraft) {
         this.minecraft = minecraft;
         this.thePlayer = m.resolveField(cl, F_THE_PLAYER);
@@ -29,6 +35,15 @@ final class Minecraft189GameBridge implements GameBridge {
         MappingTable.Entry init = m.get(M_CHAT_TEXT_INIT);
         this.chatText = MappingTable.findConstructor(m.resolveClass(cl, CHAT_TEXT), init.desc);
         if (chatText == null) throw new HookException("Mapping did not resolve: " + init);
+
+        try{
+            this.keepAliveClass = Class.forName("net.minecraft.network.play.client.C00PacketKeepAlive", false, cl);
+            this.chatMessageClass = Class.forName("net.minecraft.network.play.client.C01PacketChatMessage", false, cl);
+            this.playerMovementClass = Class.forName("net.minecraft.network.play.client.C03PacketPlayer", false, cl);
+            this.confirmTransactionClass = Class.forName("net.minecraft.network.play.client.C0FPacketConfirmTransaction", false, cl);
+        } catch (ClassNotFoundException e){
+
+        }
     }
 
     private Object player() { return Reflect.get(thePlayer, minecraft); }
@@ -60,5 +75,25 @@ final class Minecraft189GameBridge implements GameBridge {
         } catch (IllegalAccessException e) {
             throw new HookException("Cannot set sprint key", e);
         }
+    }
+
+    @Override
+    public PacketKind classifyPacket(Object packetHandle){
+        if (packetHandle == null) {
+            return PacketKind.OTHER;
+        }
+        if (keepAliveClass != null && keepAliveClass.isInstance(packetHandle)){
+            return PacketKind.KEEP_ALIVE;
+        }
+        if (chatMessageClass != null && chatMessageClass.isInstance(packetHandle)){
+            return PacketKind.CHAT_MESSAGE;
+        }
+        if (playerMovementClass != null && playerMovementClass.isInstance(packetHandle)){
+            return PacketKind.PLAYER_MOVEMENT;
+        }
+        if (confirmTransactionClass != null && confirmTransactionClass.isInstance(packetHandle)){
+            return PacketKind.CONFIRM_TRANSACTION;
+        }
+        return PacketKind.OTHER;
     }
 }

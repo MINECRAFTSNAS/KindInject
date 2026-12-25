@@ -63,3 +63,4 @@ net/minecraft/client/multiplayer/ClientPacketListener#sendChat	net/minecraft/cli
 net/minecraft/client/Minecraft#options	net/minecraft/client/Minecraft	options	Lnet/minecraft/client/Options;
 net/minecraft/client/Options#keySprint	net/minecraft/client/Options	keySprint	Lnet/minecraft/client/KeyMapping;
 net/minecraft/client/KeyMapping#setDown	net/minecraft/client/KeyMapping	setDown	(Z)V
+net/minecraft/client/multiplayer/ClientPacketListener#send	net/minecraft/client/multiplayer/ClientPacketListener	send	(Lnet/minecraft/network/protocol/Packet;)V

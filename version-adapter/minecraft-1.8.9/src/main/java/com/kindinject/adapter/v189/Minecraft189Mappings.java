@@ -69,6 +69,7 @@ public final class Minecraft189Mappings {
     public static final String F_GAME_SETTINGS = MINECRAFT + "#gameSettings";
     public static final String F_KEY_SPRINT = GAME_SETTINGS + "#keyBindSprint";
     public static final String F_KEY_PRESSED = KEY_BINDING + "#pressed";
+    public static final String F_SEND_QUEUE = PLAYER_SP + "#sendQueue";
 
     public static final String OVERLAY_NAMESPACE = "srg-1.8.9 (Forge: MCP classes, SRG members)";
     public static final String OVERLAY_RESOURCE = "/kindinject/mappings/1.8.9-srg.tsv";
@@ -141,6 +142,8 @@ public final class Minecraft189Mappings {
                 .method(M_CHAT_TEXT_INIT, "fa", "<init>", "(Ljava/lang/String;)V")
                 .field(F_GAME_SETTINGS, "ave", "t", "Lavh;")
                 .field(F_KEY_SPRINT, "avh", "ae", "Lavb;")
-                .field(F_KEY_PRESSED, "avb", "h", "Z");
+                .field(F_KEY_PRESSED, "avb", "h", "Z")
+                .method("net/minecraft/client/network/NetHandlerPlayClient#addToSendQueue", "net/minecraft/client/network/NetHandlerPlayClient", "func_147297_a", "(Lnet/minecraft/network/Packet;)V")
+                .field(F_SEND_QUEUE, "net/minecraft/client/entity/EntityPlayerSP", "field_71174_a", "Lnet/minecraft/client/network/NetHandlerPlayClient;");
     }
 }

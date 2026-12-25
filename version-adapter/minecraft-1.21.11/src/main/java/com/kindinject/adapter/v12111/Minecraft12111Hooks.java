@@ -63,6 +63,9 @@ public final class Minecraft12111Hooks implements Opcodes {
         hooks.add(new InsertCallHook("render3d", level.owner, level.name, level.desc, InsertCallHook.Point.TAIL,
                 InsertCallHook.bridgeCall("onRender3D", "()V")));
 
+        MappingTable.Entry sendPacket = m.get("net/minecraft/client/multiplayer/ClientPacketListener#send");
+        hooks.add(new CancellableHeadHook("packet.send", sendPacket.owner, sendPacket.name, sendPacket.desc, "onPacketSend", "(Ljava/lang/Object;)Z"));
+
         // ClientPacketListener.sendChat(String): "if (HookBridge.onChatSend(msg)) return;"
         // ChatScreen sends every non-"/" line through here, so ".bind ..." never leaves the client.
         MappingTable.Entry chat = m.get(M_SEND_CHAT);

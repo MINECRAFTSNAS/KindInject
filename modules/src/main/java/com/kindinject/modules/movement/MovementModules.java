@@ -19,6 +19,7 @@ public final class MovementModules {
         List<Module> list = new ArrayList<Module>();
         list.add(new DemoModule(Category.MOVEMENT, log));
         list.add(new Sprint());
+        list.add(new Blink());
         return list;
     }
 }
