@@ -2,7 +2,7 @@
 
 | # | 问题 | 影响 | 状态 |
 |---|---|---|---|
-| 1 | 真实游戏测试在 Linux ARM64 + 软件 OpenGL 中完成，未在 Windows 实测 | 显卡驱动/DPI 相关细节可能不同 | 待 Windows 实测（clickgui-report.md） |
+| 1 | 真实游戏渲染/交互测试在 Linux ARM64 + 软件 OpenGL 中完成；Windows 上已确认原版 1.21.11 注入成功（5 个模块、7/7 钩子，2026-12-26 用户实测） | 显卡驱动/DPI 相关细节可能不同 | 部分完成：Windows 注入已实测，ClickGUI 视觉/DPI 未记录（clickgui-report.md） |
 | 2 | 未生成原生 `MinecraftInjector.exe` | 需用 `.bat` 或在 Windows 运行 `scripts/build-exe.ps1` | 已提供脚本，未实测 |
 | 3 | Injector 需要完整 JDK 21+（jdk.attach） | 只装 JRE 无法运行 | 启动时检测并提示；jpackage 版本可自带 |
 | 4 | Fabric / Quilt 被拒绝（OptiFine、Forge 自 0.4.0 支持） | Fabric 整合包不可用 | 需要 intermediary 名字表 |
@@ -11,7 +11,7 @@
 | 7 | 目标用 `-XX:-EnableDynamicAgentLoading` 或 `-XX:+DisableAttachMechanism` 启动 | 无法注入 | 按设计如实报错，不绕过 |
 | 8 | 若 Hook 已安装但后续阶段失败，同一进程内不会重新安装 Hook | 需重启游戏后重试 | 防止重复转换的安全设计 |
 | 9 | 游戏仍在启动时注入，Agent 最多等待 60 秒（主类加载）+ 20 秒（首个 tick） | 超时则报告失败阶段 | 可在进入标题界面后注入 |
-| 10 | （已修复 2026-12-25）进程扫描曾逐个调用 PowerShell，Windows 上要 30 秒到 1 分钟 | 去掉 PowerShell，改为并行 attach 读取 JVM 自身属性，每个 JVM 限时 6 秒；Linux 上扫描约 0.2 秒，Windows 未实测 | 已修复 |
+| 10 | （已修复 2026-12-25）进程扫描曾逐个调用 PowerShell，Windows 上要 30 秒到 1 分钟 | 去掉 PowerShell，改为并行 attach 读取 JVM 自身属性，每个 JVM 限时 6 秒；Linux 上扫描约 0.2 秒；Windows 2026-12-26 实测游戏启动后约 0.1 秒完成扫描（首次扫描在游戏启动中会 6 秒超时跳过，属预期） | 已修复，Windows 已实测 |
 | 11 | 1.8.9 版本确认依赖客户端 JAR 路径含 `1.8.9`，否则采用启动参数 `--version` | 改名的版本目录需要参数一致 | 结构校验（32 项映射）仍会把关 |
 
 | 12 | 1.8.9 原版的成就/教程提示（如 “Press 'E'”）画在 ClickGUI 之上 | 遮挡右上角一小块 | 原版绘制顺序，暂不处理 |

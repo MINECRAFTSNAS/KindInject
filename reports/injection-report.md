@@ -58,7 +58,7 @@
 1. 1.8.9：`Gui.drawRect` / `FontRenderer` 在 GuiIngame 尾部与 GuiScreen 中的 GL 状态（颜色、混合）是否完全正确。
 2. 1.21.11：通过 `GuiGraphics.fill/drawString` 延迟提交的绘制在 HUD 与 Screen 中的层级与透明度。
 3. 真实 LWJGL2 / GLFW 输入下右 Shift 的按下、重复与焦点行为。
-4. Windows 上的进程扫描（2026-12-25 起不再用 PowerShell，改为并行 attach）、`javaw.exe` 识别与 Swing 界面实际观感。
+4. Windows：进程扫描与 `javaw.exe` 识别已于 2026-12-26 用户实测（游戏启动后约 0.1 秒完成；首次扫描在游戏仍在启动时会超时跳过，属预期）；Swing 界面实际观感仍未记录。
 5. 官方启动器自带 Java 运行时下的 Attach 行为。
 
 建议测试清单：启动原版 → `--list` 确认识别 → Inject → 标题界面与进入世界后分别按右 Shift → 切换五个分类 → 点击 Demo Module → 拖动窗口 → 改变窗口大小/GUI 缩放 → 检查 `.minecraft/logs/latest.log`。
@@ -97,3 +97,10 @@
 第一次 Forge 1.21.11 注入失败：选中了应用类加载器里一份未启动的 Minecraft 类（`getInstance()` 为 null）。已修复（优先命名模块里的类）。截图：`docs/screenshots/forge-*.png`、`optifine-*.png`。
 
 2026-12-24 补测 Forge 1.21.11 + OptiFine：OptiFine 官网标注 HD U J9 对应 Forge 61.0.8（0.4.0 当时测的是 61.2.5），按 61.0.8 重搭一套后注入成功，OptiFine 以 Forge mod 方式加载（日志 `[OptiFine] Disable Forge light pipeline`），6 个 Hook 全部落在 `net/minecraft/client/gui/Gui` 等 Mojang 名类上。截图：`docs/screenshots/forge-optifine-1.21.11-clickgui.png`、`forge-optifine-1.21.11-hud.png`。
+
+## 2026-12-26 Windows 实测（用户）
+
+- 环境：Windows，原版 1.21.11，Java 21.0.12.1，注入器 JDK 21。
+- 进程扫描：游戏启动后约 0.1 秒完成；首次扫描在游戏仍在启动时 6 秒超时并跳过（预期行为）。
+- 注入：INJECTION SUCCESS，5 个模块注册（Sprint、Blink、Settings Showcase、Watermark、HUD），7/7 钩子应用。
+- 备注：同日修复 Forge 1.21.11 握手回连（`9f86639`，IPv6 回环）；已注入旧 Agent 的游戏需重启后再测。
