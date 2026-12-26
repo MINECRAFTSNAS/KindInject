@@ -29,19 +29,41 @@ public final class HandshakeManager {
         this.token = token;
     }
 
+    /**
+     * Connects to the injector's listener, which is bound to 127.0.0.1. The address is given
+     * explicitly: Forge 1.21.11 starts the game with -Djava.net.preferIPv6Addresses=system, where
+     * InetAddress.getLoopbackAddress() is ::1 and the connection is refused. The JVM's own loopback
+     * address is tried as a fallback when it differs.
+     */
     public synchronized boolean connect() {
         if (port <= 0 || token == null) return false;
+        InetAddress v4 = ipv4Loopback();
+        InetAddress jvm = InetAddress.getLoopbackAddress();
+        InetAddress[] targets = v4 == null || v4.equals(jvm) ? new InetAddress[] { jvm } : new InetAddress[] { v4, jvm };
+        StringBuilder errors = new StringBuilder();
+        for (InetAddress a : targets) {
+            try {
+                Socket s = new Socket();
+                s.connect(new InetSocketAddress(a, port), 5000);
+                s.setTcpNoDelay(true);
+                socket = s;
+                out = new OutputStreamWriter(s.getOutputStream(), StandardCharsets.UTF_8);
+                return true;
+            } catch (IOException e) {
+                if (errors.length() > 0) errors.append("; ");
+                errors.append(a.getHostAddress()).append(':').append(port).append(" -> ").append(e);
+            }
+        }
+        failed = true;
+        System.err.println("[Client] Handshake connection to injector failed: " + errors);
+        return false;
+    }
+
+    private static InetAddress ipv4Loopback() {
         try {
-            Socket s = new Socket();
-            s.connect(new InetSocketAddress(InetAddress.getLoopbackAddress(), port), 5000);
-            s.setTcpNoDelay(true);
-            socket = s;
-            out = new OutputStreamWriter(s.getOutputStream(), StandardCharsets.UTF_8);
-            return true;
-        } catch (IOException e) {
-            failed = true;
-            System.err.println("[Client] Handshake connection to injector on 127.0.0.1:" + port + " failed: " + e);
-            return false;
+            return InetAddress.getByAddress("localhost", new byte[] { 127, 0, 0, 1 });
+        } catch (java.net.UnknownHostException e) {
+            return null;
         }
     }
 

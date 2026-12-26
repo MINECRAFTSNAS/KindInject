@@ -28,7 +28,8 @@ public final class HandshakeServer implements Closeable {
 
     public HandshakeServer() throws IOException {
         server = new ServerSocket();
-        server.bind(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 1);
+        // Always 127.0.0.1 (the agent connects there first), whatever the IPv6 preference of either JVM
+        server.bind(new InetSocketAddress(InetAddress.getByAddress("localhost", new byte[] { 127, 0, 0, 1 }), 0), 1);
         byte[] b = new byte[24];
         new SecureRandom().nextBytes(b);
         token = HexFormat.of().formatHex(b);

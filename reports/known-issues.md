@@ -36,3 +36,5 @@
 - 2026-12-25：用户报告原版 1.8.9 注入停在映射校验（`NetHandlerPlayClient#addToSendQueue`、`EntityPlayerSP#sendQueue` 在原版混淆环境下找不到类）。这两条来自用户的 Blink 提交 6c5beda，按约定不由我们修复；Forge 1.8.9 不受影响。
 
 - 2026-12-26：ClickGUI 可在死亡界面、生存背包、ESC 菜单上打开（原界面对象保留并原样放回，不重新初始化，也不调用它的关闭回调，所以背包合成格/鼠标上的物品不会被退回）。已在真实 1.8.9 与 1.21.11 原版中验证：打开、点击不穿透（点 GUI 下方的 Respawn / Save and Quit 无效）、ESC 回到原界面、关闭后 Respawn 正常。已知限制：GUI 打开期间调整窗口大小，后面的原界面保持旧布局直到再次调整；创造模式背包不支持。
+
+- 2026-12-26：Forge 1.21.11 注入卡在握手（Agent did not connect back within 150 s）。原因：Forge 启动参数 `-Djava.net.preferIPv6Addresses=system` 让游戏里的 `InetAddress.getLoopbackAddress()` 变成 `::1`，注入器只监听 `127.0.0.1`，回连被拒（游戏内其实已注入完成）。已修复：注入器固定绑定 `127.0.0.1`，Agent 先连 `127.0.0.1` 再试 JVM 自己的回环地址。已在沙箱 Forge 1.21.11 61.2.5 实测注入成功。已经注入过旧 Agent 的游戏需要重启。
