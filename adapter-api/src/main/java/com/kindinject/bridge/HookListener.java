@@ -17,6 +17,8 @@ public interface HookListener {
     boolean screenMouseDragged(Object screen, double x, double y, int button);
     boolean screenKey(Object screen, int keyCode, char typedChar);
     void screenClosed(Object screen);
+    /** Whether the ClickGUI screen pauses singleplayer (it follows the screen it was opened over). */
+    boolean screenPauses(Object screen);
     /** Mouse wheel; x/y are -1 when the version does not report a position with the event. */
     boolean screenScrolled(Object screen, double x, double y, double amount);
     /** A typed character (1.21.11 CharacterEvent; 1.8.9 delivers characters with screenKey). */

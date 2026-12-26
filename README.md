@@ -69,7 +69,7 @@ build/
 
 1. 用启动器启动 **1.8.9** 或 **1.21.11**（原版、OptiFine 或 Forge 均可）（与注入器同一个 Windows 用户，不要一个管理员一个普通用户）。
 2. 双击 `build/injector/MinecraftInjector.bat`，点 **Refresh**，选中进程，点 **Inject**。
-3. 看到 **INJECTION SUCCESS** 后回到游戏，按 **右 Shift** 打开 ClickGUI；再按右 Shift、ESC 或右上角 `x` 关闭。
+3. 看到 **INJECTION SUCCESS** 后回到游戏，按 **右 Shift** 打开 ClickGUI；再按右 Shift、ESC 或右上角 `x` 关闭。在死亡界面、生存背包、ESC 游戏菜单上也能按右 Shift 打开：原界面保留在后面（不可交互，点击只作用于 GUI），关闭后回到原界面；在 ESC 菜单上打开时单人游戏保持暂停。创造模式背包不支持（搜索框打字会和右 Shift 冲突）。
 
 命令行模式（也用于自动化测试）：
 

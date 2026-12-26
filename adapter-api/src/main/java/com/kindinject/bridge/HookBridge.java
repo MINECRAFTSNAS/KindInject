@@ -139,6 +139,12 @@ public final class HookBridge {
         return false;
     }
 
+    public static boolean screenPauses(Object screen) {
+        HookListener l = enter("screen.pause");
+        if (l != null) try { return l.screenPauses(screen); } catch (Throwable t) { fail("screen.pause", t); }
+        return false;
+    }
+
     public static void screenClosed(Object screen) {
         HookListener l = enter("screen.close");
         if (l != null) try { l.screenClosed(screen); } catch (Throwable t) { fail("screen.close", t); }

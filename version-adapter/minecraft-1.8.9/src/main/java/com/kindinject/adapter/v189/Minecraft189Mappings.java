@@ -14,11 +14,15 @@ public final class Minecraft189Mappings {
     public static final String MINECRAFT = "net/minecraft/client/Minecraft";
     public static final String GUI_SCREEN = "net/minecraft/client/gui/GuiScreen";
     public static final String GUI_INGAME = "net/minecraft/client/gui/GuiIngame";
+    public static final String GUI_GAME_OVER = "net/minecraft/client/gui/GuiGameOver";
+    public static final String GUI_INGAME_MENU = "net/minecraft/client/gui/GuiIngameMenu";
+    public static final String GUI_INVENTORY = "net/minecraft/client/gui/inventory/GuiInventory";
     public static final String GUI = "net/minecraft/client/gui/Gui";
     public static final String FONT = "net/minecraft/client/gui/FontRenderer";
     public static final String SCALED_RES = "net/minecraft/client/gui/ScaledResolution";
     public static final String ENTITY_RENDERER = "net/minecraft/client/renderer/EntityRenderer";
     public static final String GL_STATE = "net/minecraft/client/renderer/GlStateManager";
+    public static final String RENDER_HELPER = "net/minecraft/client/renderer/RenderHelper";
     public static final String PLAYER_SP = "net/minecraft/client/entity/EntityPlayerSP";
     public static final String CHAT_TEXT = "net/minecraft/util/ChatComponentText";
     public static final String CHAT_COMP = "net/minecraft/util/IChatComponent";
@@ -55,6 +59,8 @@ public final class Minecraft189Mappings {
     public static final String M_GL_DISABLE_BLEND = GL_STATE + "#disableBlend";
     public static final String M_GL_BLEND_FUNC = GL_STATE + "#tryBlendFuncSeparate";
     public static final String M_GL_COLOR = GL_STATE + "#color";
+    public static final String M_GL_CLEAR = GL_STATE + "#clear";
+    public static final String M_RH_DISABLE_ITEM_LIGHTING = RENDER_HELPER + "#disableStandardItemLighting";
     public static final String M_SCREEN_MOUSE_INPUT = GUI_SCREEN + "#handleMouseInput";
     public static final String M_SCREEN_INIT = GUI_SCREEN + "#<init>";
     public static final String M_SCREEN_DRAW = GUI_SCREEN + "#drawScreen";
@@ -91,11 +97,15 @@ public final class Minecraft189Mappings {
                 .cls(MINECRAFT, "ave")
                 .cls(GUI_SCREEN, "axu")
                 .cls(GUI_INGAME, "avo")
+                .cls(GUI_GAME_OVER, "axe")
+                .cls(GUI_INGAME_MENU, "axp")
+                .cls(GUI_INVENTORY, "azc")
                 .cls(GUI, "avp")
                 .cls(FONT, "avn")
                 .cls(SCALED_RES, "avr")
                 .cls(ENTITY_RENDERER, "bfk")
                 .cls(GL_STATE, "bfl")
+                .cls(RENDER_HELPER, "avc")
                 .cls(PLAYER_SP, "bew")
                 .cls(CHAT_TEXT, "fa")
                 .cls(CHAT_COMP, "eu")
@@ -130,6 +140,8 @@ public final class Minecraft189Mappings {
                 .staticMethod(M_GL_DISABLE_BLEND, "bfl", "k", "()V")
                 .staticMethod(M_GL_BLEND_FUNC, "bfl", "a", "(IIII)V")
                 .staticMethod(M_GL_COLOR, "bfl", "c", "(FFFF)V")
+                .staticMethod(M_GL_CLEAR, "bfl", "m", "(I)V")
+                .staticMethod(M_RH_DISABLE_ITEM_LIGHTING, "avc", "a", "()V")
                 .method(M_SCREEN_MOUSE_INPUT, "axu", "k", "()V")
                 .method(M_SCREEN_INIT, "axu", "<init>", "()V")
                 .method(M_SCREEN_DRAW, "axu", "a", "(IIF)V")

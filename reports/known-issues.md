@@ -34,3 +34,5 @@
 - 2026-12-25: HUD hides while the F3 debug screen is open (`GameBridge.isDebugScreenOpen`: 1.8.9 `GameSettings.showDebugInfo`, 1.21.11 `Minecraft.getDebugOverlay().showDebugScreen()`). Names checked against the real client jars and official mappings; overlay lines added by hand because the mapping tests currently fail on entries outside this change. Not yet verified in a running game.
 
 - 2026-12-25：用户报告原版 1.8.9 注入停在映射校验（`NetHandlerPlayClient#addToSendQueue`、`EntityPlayerSP#sendQueue` 在原版混淆环境下找不到类）。这两条来自用户的 Blink 提交 6c5beda，按约定不由我们修复；Forge 1.8.9 不受影响。
+
+- 2026-12-26：ClickGUI 可在死亡界面、生存背包、ESC 菜单上打开（原界面对象保留并原样放回，不重新初始化，也不调用它的关闭回调，所以背包合成格/鼠标上的物品不会被退回）。已在真实 1.8.9 与 1.21.11 原版中验证：打开、点击不穿透（点 GUI 下方的 Respawn / Save and Quit 无效）、ESC 回到原界面、关闭后 Respawn 正常。已知限制：GUI 打开期间调整窗口大小，后面的原界面保持旧布局直到再次调整；创造模式背包不支持。

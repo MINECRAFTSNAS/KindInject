@@ -62,11 +62,47 @@ class ClickGuiFlowTest {
     }
 
     static final class FakeHost implements ClickGUIManager.ScreenHost {
-        boolean open, otherScreen;
-        public void open() { open = true; }
-        public void close() { open = false; }
+        boolean open, otherScreen, overlayScreen, pauseParent;
+        Object parent;
+        int backdrops;
+        public void open() { parent = overlayScreen ? "parent" : null; open = true; }
+        public void close() { open = false; overlayScreen = parent != null; parent = null; }
         public boolean isOpen() { return open; }
         public boolean canOpen() { return !otherScreen && !open; }
+        public boolean canOpenOverScreen() { return overlayScreen && !open; }
+        public void renderBackdrop(Object g, float pt) { if (parent != null) backdrops++; }
+        public boolean pausesGame() { return parent != null && pauseParent; }
+    }
+
+    @Test
+    void guiKeyOpensOverAllowedScreensOnlyAndRestoresThem() {
+        ModuleManager mm = modules();
+        ClickGUIManager m = new ClickGUIManager(mm, Theme.load(), "1.8.9");
+        FakeHost host = new FakeHost();
+        m.register(host);
+        long t = 1_000 * MS;
+
+        host.otherScreen = true; // e.g. chat: no toggle
+        m.onScreenKey(Keys.RIGHT_SHIFT);
+        assertFalse(m.processToggle(t));
+        host.otherScreen = false;
+
+        host.overlayScreen = true; host.pauseParent = true; // ESC menu
+        m.onScreenKey(Keys.A);
+        assertFalse(m.processToggle(t += 300 * MS), "only the GUI key acts over a screen");
+        m.onScreenKey(Keys.RIGHT_SHIFT);
+        assertTrue(m.processToggle(t += 300 * MS));
+        assertTrue(host.open);
+        assertTrue(m.pausesGame(), "follows the ESC menu it was opened over");
+        m.renderBackdrop(null, 0f);
+        assertEquals(1, host.backdrops);
+
+        m.requestClose();
+        boolean closed = false;
+        for (int i = 0; i < 30 && !closed; i++) closed = m.processToggle(t += 50 * MS) && !host.open;
+        assertTrue(closed);
+        assertTrue(host.overlayScreen, "the screen it was opened over is back");
+        assertFalse(m.pausesGame());
     }
 
     private static ModuleManager modules() {

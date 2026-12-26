@@ -23,6 +23,18 @@ public final class ClickGUIManager {
         void close();
         boolean isOpen();
         boolean canOpen();
+
+        /**
+         * True when the GUI may open over the screen that is showing now (death screen, the
+         * survival inventory, the ESC game menu). False with no screen or any other screen.
+         */
+        default boolean canOpenOverScreen() { return false; }
+
+        /** Draws the screen the GUI was opened over (as a still backdrop, no hover / no input). */
+        default void renderBackdrop(Object graphics, float partialTicks) {}
+
+        /** The GUI pauses singleplayer only when the screen it was opened over does (ESC menu). */
+        default boolean pausesGame() { return false; }
     }
 
     public static final long DEBOUNCE_NANOS = 200_000_000L;
@@ -137,6 +149,26 @@ public final class ClickGUIManager {
     public boolean isOpen() {
         ScreenHost h = host;
         return h != null && h.isOpen();
+    }
+
+    /** Called by the generated screen before the GUI draws. */
+    public void renderBackdrop(Object graphics, float partialTicks) {
+        ScreenHost h = host;
+        if (h != null) h.renderBackdrop(graphics, partialTicks);
+    }
+
+    public boolean pausesGame() {
+        ScreenHost h = host;
+        return h != null && h.pausesGame();
+    }
+
+    /**
+     * Key pressed while a game screen is showing. Only the GUI key acts, and only over the screens
+     * the host allows; module key binds stay world-only.
+     */
+    public void onScreenKey(int portableKey) {
+        ScreenHost h = host;
+        if (portableKey == guiKey && h != null && h.canOpenOverScreen()) requestToggle();
     }
 
     /** HUD pass (GUI closed): draws pending toasts. */

@@ -69,7 +69,7 @@ build/
 
 1. Start **1.8.9** or **1.21.11** (vanilla, OptiFine or Forge) from your launcher (same Windows user as the injector; don't mix elevated and normal).
 2. Run `build/injector/MinecraftInjector.bat`, press **Refresh**, select the process, press **Inject**.
-3. After **INJECTION SUCCESS**, go back to the game and press **RIGHT SHIFT** to open the ClickGUI; RIGHT SHIFT, ESC or the `x` button close it.
+3. After **INJECTION SUCCESS**, go back to the game and press **RIGHT SHIFT** to open the ClickGUI; RIGHT SHIFT, ESC or the `x` button close it. RIGHT SHIFT also opens it over the death screen, the survival inventory and the ESC game menu: that screen stays visible behind it (no interaction; clicks only reach the GUI) and comes back when the GUI closes; over the ESC menu singleplayer stays paused. Not over the creative inventory (typing in its search box would clash with RIGHT SHIFT).
 
 CLI mode (also used by automated tests):
 

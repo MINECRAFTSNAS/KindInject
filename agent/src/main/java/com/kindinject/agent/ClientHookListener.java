@@ -62,11 +62,13 @@ public final class ClientHookListener implements HookListener {
         int[] k = adapter.decodeKey(action, event);
         if (k == null) return;
         client.eventBus().post(new KeyEvent(k[0], k[1]));
-        // World keys only (no screen open): the GUI key opens the ClickGUI, module keybinds toggle
-        // modules. While the ClickGUI is open its own key callback handles keys, so one physical
-        // press never acts twice.
-        if (k[1] == KeyEvent.PRESS && !adapter.isAnyScreenOpen()) {
-            gui.onWorldKey(adapter.toPortableKey(k[0]));
+        // World keys (no screen open): the GUI key opens the ClickGUI, module keybinds toggle
+        // modules. Over the death screen, the survival inventory and the ESC menu only the GUI key
+        // acts (opens the GUI over that screen). While the ClickGUI is open its own key callback
+        // handles keys, so one physical press never acts twice.
+        if (k[1] == KeyEvent.PRESS) {
+            if (!adapter.isAnyScreenOpen()) gui.onWorldKey(adapter.toPortableKey(k[0]));
+            else gui.onScreenKey(adapter.toPortableKey(k[0]));
         }
     }
 
@@ -95,6 +97,7 @@ public final class ClientHookListener implements HookListener {
     }
 
     public void screenRender(Object screen, Object graphics, int mouseX, int mouseY, float partialTicks) {
+        gui.renderBackdrop(graphics, partialTicks);
         GuiRenderer r = adapter.renderer(graphics);
         gui.gui().render(r, mouseX, mouseY, System.nanoTime());
     }
@@ -121,6 +124,8 @@ public final class ClientHookListener implements HookListener {
     }
 
     public void screenClosed(Object screen) { gui.onScreenClosed(); }
+
+    public boolean screenPauses(Object screen) { return gui.pausesGame(); }
 
     public void onHookError(String hook, Throwable error, boolean disabled) {
         log.error("Hook '" + hook + "' threw" + (disabled ? " repeatedly and was disabled" : "") + " (game continues)", error);

@@ -29,6 +29,12 @@ public final class Minecraft12111ClickGUI implements ClickGUIManager.ScreenHost,
     private final Method setScreen;
     private final Field screen;
     private final Class<?> screenClass;
+    private final Method render, renderBackground, nextStratum, isPauseScreen;
+    /** Screens the GUI may open over: death screen, survival inventory, ESC game menu. */
+    private final Class<?>[] overlayParents;
+    private final Method screenClosed;
+    /** The screen the GUI was opened over; restored on close. Client thread only. */
+    private Object parent;
 
     public Minecraft12111ClickGUI(ClassLoader gameLoader, ClassLoader agentLoader, MappingTable m, Object minecraft) {
         this(gameLoader, agentLoader, m, minecraft, null);
@@ -38,6 +44,15 @@ public final class Minecraft12111ClickGUI implements ClickGUIManager.ScreenHost,
         this.minecraft = minecraft;
         this.setScreen = m.resolveMethod(gameLoader, M_SET_SCREEN);
         this.screen = m.resolveField(gameLoader, F_SCREEN);
+        this.render = m.resolveMethod(gameLoader, M_SCREEN_RENDER);
+        this.renderBackground = m.resolveMethod(gameLoader, M_SCREEN_BACKGROUND);
+        this.nextStratum = m.resolveMethod(gameLoader, M_NEXT_STRATUM);
+        this.isPauseScreen = m.resolveMethod(gameLoader, M_SCREEN_PAUSE);
+        this.screenClosed = m.resolveMethod(gameLoader, M_SCREEN_REMOVED);
+        this.overlayParents = new Class<?>[] {
+                m.resolveClass(gameLoader, DEATH_SCREEN),
+                m.resolveClass(gameLoader, INVENTORY_SCREEN),
+                m.resolveClass(gameLoader, PAUSE_SCREEN) };
         GeneratedClassLoader gl = new GeneratedClassLoader(gameLoader, agentLoader);
         // Forge/NeoForge: Minecraft lives in a named module; let the generated screen extend its Screen class
         if (inst != null) com.kindinject.adapter.ModuleAccess.open(inst, minecraft.getClass(), gl);
@@ -135,9 +150,14 @@ public final class Minecraft12111ClickGUI implements ClickGUIManager.ScreenHost,
         mv.visitInsn(RETURN);
         mv.visitMaxs(0, 0); mv.visitEnd();
 
+        // isPauseScreen: asks the bridge (false from the world, follows the ESC menu over it)
         e = m.get(M_SCREEN_PAUSE);
         mv = cw.visitMethod(ACC_PUBLIC, e.name, e.desc, null, null);
-        mv.visitCode(); mv.visitInsn(ICONST_0); mv.visitInsn(IRETURN); mv.visitMaxs(0, 0); mv.visitEnd();
+        mv.visitCode();
+        mv.visitVarInsn(ALOAD, 0);
+        mv.visitMethodInsn(INVOKESTATIC, b, "screenPauses", "(Ljava/lang/Object;)Z", false);
+        mv.visitInsn(IRETURN);
+        mv.visitMaxs(0, 0); mv.visitEnd();
 
         cw.visitEnd();
         return cw.toByteArray();
@@ -158,19 +178,85 @@ public final class Minecraft12111ClickGUI implements ClickGUIManager.ScreenHost,
 
     public Class<?> screenClass() { return screenClass; }
 
+    /**
+     * Opens the GUI. Over an allowed screen the screen field is cleared first, so setScreen does
+     * not call that screen's removed() (the inventory menu would give back its crafting grid and
+     * cursor item); the screen object is kept and shown again on close. Input then goes only to
+     * the GUI screen, so the buttons and slots behind it cannot be used.
+     */
     public void open() {
+        Object current = Reflect.get(screen, minecraft);
+        Object gui;
         try {
-            Reflect.call(setScreen, minecraft, screenClass.getConstructor().newInstance());
+            gui = screenClass.getConstructor().newInstance();
         } catch (ReflectiveOperationException ex) {
             throw new HookException("Cannot create ClickGUI screen", ex);
         }
+        parent = current != null && isOverlayParent(current) ? current : null;
+        if (parent != null) set(null);
+        try {
+            Reflect.call(setScreen, minecraft, gui);
+        } catch (RuntimeException ex) {
+            if (parent != null && Reflect.get(screen, minecraft) == null) set(parent);
+            parent = null;
+            throw ex;
+        }
     }
 
+    /** Closes the GUI and shows the screen it was opened over again (or the world). */
     public void close() {
-        if (isOpen()) Reflect.call(setScreen, minecraft, new Object[] { null });
+        if (!isOpen()) return;
+        Object back = parent;
+        parent = null;
+        if (back == null) { Reflect.call(setScreen, minecraft, new Object[] { null }); return; }
+        // Put the kept screen object back as it was, without initialising it again (the death
+        // screen would disable its buttons for good), then run the GUI screen's close callback.
+        Object gui = Reflect.get(screen, minecraft);
+        set(back);
+        Reflect.call(screenClosed, gui);
     }
 
     public boolean isOpen() { return screenClass.isInstance(Reflect.get(screen, minecraft)); }
 
-    public boolean canOpen() { return Reflect.get(screen, minecraft) == null; }
+    public boolean canOpen() {
+        Object current = Reflect.get(screen, minecraft);
+        return current == null || isOverlayParent(current);
+    }
+
+    public boolean canOpenOverScreen() {
+        Object current = Reflect.get(screen, minecraft);
+        return current != null && isOverlayParent(current);
+    }
+
+    /**
+     * Draws the screen behind the GUI the way Screen.renderWithTooltipAndSubtitles does (its
+     * background, then its widgets, each in its own stratum), with the mouse off-screen so nothing
+     * hovers. A final stratum keeps the GUI above the parent's text.
+     */
+    public void renderBackdrop(Object graphics, float partialTicks) {
+        Object p = parent;
+        if (p == null || graphics == null) return;
+        Reflect.call(renderBackground, p, graphics, -1, -1, partialTicks);
+        Reflect.call(nextStratum, graphics);
+        Reflect.call(render, p, graphics, -1, -1, partialTicks);
+        Reflect.call(nextStratum, graphics);
+    }
+
+    public boolean pausesGame() {
+        Object p = parent;
+        return p != null && Boolean.TRUE.equals(Reflect.call(isPauseScreen, p));
+    }
+
+    private boolean isOverlayParent(Object s) {
+        for (Class<?> c : overlayParents) if (c.isInstance(s)) return true;
+        return false;
+    }
+
+    private void set(Object s) {
+        try {
+            screen.set(minecraft, s);
+        } catch (IllegalAccessException ex) {
+            throw new HookException("Cannot set current screen", ex);
+        }
+    }
 }

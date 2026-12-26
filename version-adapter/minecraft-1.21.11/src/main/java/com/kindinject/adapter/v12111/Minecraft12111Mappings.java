@@ -19,6 +19,9 @@ public final class Minecraft12111Mappings {
     public static final String GUI_GRAPHICS = "net/minecraft/client/gui/GuiGraphics";
     public static final String FONT = "net/minecraft/client/gui/Font";
     public static final String SCREEN = "net/minecraft/client/gui/screens/Screen";
+    public static final String DEATH_SCREEN = "net/minecraft/client/gui/screens/DeathScreen";
+    public static final String PAUSE_SCREEN = "net/minecraft/client/gui/screens/PauseScreen";
+    public static final String INVENTORY_SCREEN = "net/minecraft/client/gui/screens/inventory/InventoryScreen";
     public static final String CONTAINER_HANDLER = "net/minecraft/client/gui/components/events/ContainerEventHandler";
     public static final String COMPONENT = "net/minecraft/network/chat/Component";
     public static final String KEY_EVENT = "net/minecraft/client/input/KeyEvent";
@@ -98,7 +101,8 @@ public final class Minecraft12111Mappings {
     public static MappingTable create() {
         return new MappingTable("official-obf-1.21.11 (Mojang client_mappings)")
                 .cls(MINECRAFT, "gfj").cls(KEYBOARD, "gfi").cls(GUI, "giq").cls(GAME_RENDERER, "hob")
-                .cls(GUI_GRAPHICS, "gir").cls(FONT, "gio").cls(SCREEN, "gsb").cls(CONTAINER_HANDLER, "gml")
+                .cls(GUI_GRAPHICS, "gir").cls(FONT, "gio").cls(SCREEN, "gsb")
+                .cls(DEATH_SCREEN, "grg").cls(PAUSE_SCREEN, "grx").cls(INVENTORY_SCREEN, "gul").cls(CONTAINER_HANDLER, "gml")
                 .cls(COMPONENT, "yh").cls(KEY_EVENT, "gzb").cls(MOUSE_EVENT, "gzc").cls(DELTA_TRACKER, "gez")
                 .cls(CHAR_EVENT, "gyy").cls(WINDOW, "fyk")
                 .cls(LOCAL_PLAYER, "hnh").cls(PACKET_LISTENER, "hig").cls("net/minecraft/client/multiplayer/ClientCommonPacketListenerImpl", "hia").cls(MUTABLE_COMPONENT, "yw")

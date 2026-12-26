@@ -6,6 +6,9 @@ net/minecraft/client/renderer/GameRenderer	net/minecraft/client/renderer/GameRen
 net/minecraft/client/gui/GuiGraphics	net/minecraft/client/gui/GuiGraphics	net/minecraft/client/gui/GuiGraphics	-
 net/minecraft/client/gui/Font	net/minecraft/client/gui/Font	net/minecraft/client/gui/Font	-
 net/minecraft/client/gui/screens/Screen	net/minecraft/client/gui/screens/Screen	net/minecraft/client/gui/screens/Screen	-
+net/minecraft/client/gui/screens/DeathScreen	net/minecraft/client/gui/screens/DeathScreen	net/minecraft/client/gui/screens/DeathScreen	-
+net/minecraft/client/gui/screens/PauseScreen	net/minecraft/client/gui/screens/PauseScreen	net/minecraft/client/gui/screens/PauseScreen	-
+net/minecraft/client/gui/screens/inventory/InventoryScreen	net/minecraft/client/gui/screens/inventory/InventoryScreen	net/minecraft/client/gui/screens/inventory/InventoryScreen	-
 net/minecraft/client/gui/components/events/ContainerEventHandler	net/minecraft/client/gui/components/events/ContainerEventHandler	net/minecraft/client/gui/components/events/ContainerEventHandler	-
 net/minecraft/network/chat/Component	net/minecraft/network/chat/Component	net/minecraft/network/chat/Component	-
 net/minecraft/client/input/KeyEvent	net/minecraft/client/input/KeyEvent	net/minecraft/client/input/KeyEvent	-
@@ -15,6 +18,7 @@ net/minecraft/client/input/CharacterEvent	net/minecraft/client/input/CharacterEv
 com/mojang/blaze3d/platform/Window	com/mojang/blaze3d/platform/Window	com/mojang/blaze3d/platform/Window	-
 net/minecraft/client/player/LocalPlayer	net/minecraft/client/player/LocalPlayer	net/minecraft/client/player/LocalPlayer	-
 net/minecraft/client/multiplayer/ClientPacketListener	net/minecraft/client/multiplayer/ClientPacketListener	net/minecraft/client/multiplayer/ClientPacketListener	-
+net/minecraft/client/multiplayer/ClientCommonPacketListenerImpl	net/minecraft/client/multiplayer/ClientCommonPacketListenerImpl	net/minecraft/client/multiplayer/ClientCommonPacketListenerImpl	-
 net/minecraft/network/chat/MutableComponent	net/minecraft/network/chat/MutableComponent	net/minecraft/network/chat/MutableComponent	-
 net/minecraft/client/Options	net/minecraft/client/Options	net/minecraft/client/Options	-
 net/minecraft/client/KeyMapping	net/minecraft/client/KeyMapping	net/minecraft/client/KeyMapping	-
@@ -66,6 +70,5 @@ net/minecraft/client/Options#keySprint	net/minecraft/client/Options	keySprint	Ln
 net/minecraft/client/KeyMapping#setDown	net/minecraft/client/KeyMapping	setDown	(Z)V
 net/minecraft/client/Minecraft#getDebugOverlay	net/minecraft/client/Minecraft	getDebugOverlay	()Lnet/minecraft/client/gui/components/DebugScreenOverlay;
 net/minecraft/client/gui/components/DebugScreenOverlay#showDebugScreen	net/minecraft/client/gui/components/DebugScreenOverlay	showDebugScreen	()Z
-net/minecraft/client/multiplayer/ClientCommonPacketListenerImpl	net/minecraft/client/multiplayer/ClientCommonPacketListenerImpl	net/minecraft/client/multiplayer/ClientCommonPacketListenerImpl	-
 net/minecraft/client/multiplayer/ClientCommonPacketListenerImpl#send	net/minecraft/client/multiplayer/ClientCommonPacketListenerImpl	send	(Lnet/minecraft/network/protocol/Packet;)V
 net/minecraft/world/entity/LivingEntity#isDeadOrDying	net/minecraft/world/entity/LivingEntity	isDeadOrDying	()Z
