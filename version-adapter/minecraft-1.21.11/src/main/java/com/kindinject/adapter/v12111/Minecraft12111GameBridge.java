@@ -20,6 +20,7 @@ final class Minecraft12111GameBridge implements GameBridge {
     private Class<?> chatMessageClass;
     private Class<?> playerMovementClass;
     private Class<?> confirmTransactionClass;
+    private final Method isDeadMethod;
 
     Minecraft12111GameBridge(ClassLoader cl, MappingTable m, Object minecraft) {
         this.minecraft = minecraft;
@@ -33,13 +34,21 @@ final class Minecraft12111GameBridge implements GameBridge {
         this.setDown = m.resolveMethod(cl, M_SET_DOWN);
         this.getDebugOverlay = m.resolveMethod(cl, M_GET_DEBUG_OVERLAY);
         this.showDebugScreen = m.resolveMethod(cl, M_SHOW_DEBUG_SCREEN);
+        this.isDeadMethod = m.resolveMethod(cl, M_LIVING_ENTITY_IS_DEAD);
 
         try {
-            this.keepAliveClass = Class.forName("net.minecraft.network.protocol.play.ServerboundKeepAlivePacket", false, cl);
-            this.chatMessageClass = Class.forName("net.minecraft.network.protocol.play.ServerboundChatPacket", false, cl);
-            this.playerMovementClass = Class.forName("net.minecraft.network.protocol.play.ServerboundMovePlayerPacket", false, cl);
-            this.confirmTransactionClass = Class.forName("net.minecraft.network.protocol.play.ServerboundContainerAckPacket", false, cl);
-        } catch (ClassNotFoundException e) {
+            this.keepAliveClass = Class.forName("net.minecraft.network.protocol.common.ServerboundKeepAlivePacket", false, cl);
+            this.chatMessageClass = Class.forName("net.minecraft.network.protocol.game.ServerboundChatPacket", false, cl);
+            this.playerMovementClass = Class.forName("net.minecraft.network.protocol.game.ServerboundMovePlayerPacket", false, cl);
+            this.confirmTransactionClass = null;
+        } catch (ClassNotFoundException forgeFailed) {
+            try {
+                this.keepAliveClass = Class.forName("abz", false, cl);
+                this.chatMessageClass = Class.forName("aik", false, cl);
+                this.playerMovementClass = Class.forName("ajb", false, cl);
+                this.confirmTransactionClass = null;
+            } catch (ClassNotFoundException vanillaFailed) {
+            }
         }
     }
 
@@ -82,5 +91,15 @@ final class Minecraft12111GameBridge implements GameBridge {
         if (playerMovementClass != null && playerMovementClass.isInstance(packetHandle)) return PacketKind.PLAYER_MOVEMENT;
         if (confirmTransactionClass != null && confirmTransactionClass.isInstance(packetHandle)) return PacketKind.CONFIRM_TRANSACTION;
         return PacketKind.OTHER;
+    }
+
+    @Override
+    public boolean isPlayerDead() {
+        Object p = player;
+        if (p == null){
+            return false;
+        }
+        Object dead = Reflect.call(isDeadMethod, p);
+        return Boolean.TRUE.equals(dead);
     }
 }

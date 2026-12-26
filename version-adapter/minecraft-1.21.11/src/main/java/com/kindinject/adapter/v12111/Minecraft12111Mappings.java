@@ -32,6 +32,7 @@ public final class Minecraft12111Mappings {
     public static final String OPTIONS = "net/minecraft/client/Options";
     public static final String KEY_MAPPING = "net/minecraft/client/KeyMapping";
     public static final String DEBUG_OVERLAY = "net/minecraft/client/gui/components/DebugScreenOverlay";
+    public static final String M_LIVING_ENTITY_IS_DEAD = "net/minecraft/world/entity/LivingEntity#isDeadOrDying";
 
     public static final String M_GET_INSTANCE = MINECRAFT + "#getInstance";
     public static final String M_TICK = MINECRAFT + "#tick";
@@ -100,7 +101,7 @@ public final class Minecraft12111Mappings {
                 .cls(GUI_GRAPHICS, "gir").cls(FONT, "gio").cls(SCREEN, "gsb").cls(CONTAINER_HANDLER, "gml")
                 .cls(COMPONENT, "yh").cls(KEY_EVENT, "gzb").cls(MOUSE_EVENT, "gzc").cls(DELTA_TRACKER, "gez")
                 .cls(CHAR_EVENT, "gyy").cls(WINDOW, "fyk")
-                .cls(LOCAL_PLAYER, "hnh").cls(PACKET_LISTENER, "hig").cls(MUTABLE_COMPONENT, "yw")
+                .cls(LOCAL_PLAYER, "hnh").cls(PACKET_LISTENER, "hig").cls("net/minecraft/client/multiplayer/ClientCommonPacketListenerImpl", "hia").cls(MUTABLE_COMPONENT, "yw")
                 .cls(OPTIONS, "gfo").cls(KEY_MAPPING, "gfh").cls(DEBUG_OVERLAY, "gjm")
                 .staticMethod(M_GET_INSTANCE, "gfj", "V", "()Lgfj;")
                 .method(M_TICK, "gfj", "x", "()V")
@@ -149,8 +150,8 @@ public final class Minecraft12111Mappings {
                 .method(M_SET_DOWN, "gfh", "a", "(Z)V")
                 .method(M_GET_DEBUG_OVERLAY, "gfj", "aT", "()Lgjm;")
                 .method(M_SHOW_DEBUG_SCREEN, "gjm", "b", "()Z")
-                .method("net/minecraft/client/multiplayer/ClientPacketListener#send",
-                        "hig", "send",
-                        "(Lnet/minecraft/network/protocol/Packet;)V");
+                .method("net/minecraft/client/multiplayer/ClientCommonPacketListenerImpl#send",
+                        "hia", "b", "(Laay;)V")
+                .method(M_LIVING_ENTITY_IS_DEAD, "chl", "fa", "()Z");
     }
 }

@@ -66,4 +66,6 @@ net/minecraft/client/Options#keySprint	net/minecraft/client/Options	keySprint	Ln
 net/minecraft/client/KeyMapping#setDown	net/minecraft/client/KeyMapping	setDown	(Z)V
 net/minecraft/client/Minecraft#getDebugOverlay	net/minecraft/client/Minecraft	getDebugOverlay	()Lnet/minecraft/client/gui/components/DebugScreenOverlay;
 net/minecraft/client/gui/components/DebugScreenOverlay#showDebugScreen	net/minecraft/client/gui/components/DebugScreenOverlay	showDebugScreen	()Z
-net/minecraft/client/multiplayer/ClientPacketListener#send	net/minecraft/client/multiplayer/ClientPacketListener	send	(Lnet/minecraft/network/protocol/Packet;)V
+net/minecraft/client/multiplayer/ClientCommonPacketListenerImpl	net/minecraft/client/multiplayer/ClientCommonPacketListenerImpl	net/minecraft/client/multiplayer/ClientCommonPacketListenerImpl	-
+net/minecraft/client/multiplayer/ClientCommonPacketListenerImpl#send	net/minecraft/client/multiplayer/ClientCommonPacketListenerImpl	send	(Lnet/minecraft/network/protocol/Packet;)V
+net/minecraft/world/entity/LivingEntity#isDeadOrDying	net/minecraft/world/entity/LivingEntity	isDeadOrDying	()Z

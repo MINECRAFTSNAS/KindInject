@@ -35,6 +35,11 @@ public class Blink extends Module {
 
     @Override
     public void onUpdate() {
+        if (Client.get().gameBridge() != null && Client.get().gameBridge().isPlayerDead()){
+            setEnabled(false);
+            return;
+        }
+
         BlinkManager bm = Client.get().blinkManager();
 
         if (!BlinkManager.BlinkModules.BLINK.equals(bm.getBlinkModules())) {

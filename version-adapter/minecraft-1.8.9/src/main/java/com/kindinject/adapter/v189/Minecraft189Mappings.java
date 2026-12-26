@@ -24,6 +24,7 @@ public final class Minecraft189Mappings {
     public static final String CHAT_COMP = "net/minecraft/util/IChatComponent";
     public static final String GAME_SETTINGS = "net/minecraft/client/settings/GameSettings";
     public static final String KEY_BINDING = "net/minecraft/client/settings/KeyBinding";
+    public static final String F_ENTITY_IS_DEAD = "net/minecraft/entity/Entity#isDead";
 
     public static final String M_GET_MINECRAFT = MINECRAFT + "#getMinecraft";
     public static final String M_RUN_TICK = MINECRAFT + "#runTick";
@@ -145,7 +146,9 @@ public final class Minecraft189Mappings {
                 .field(F_KEY_SPRINT, "avh", "ae", "Lavb;")
                 .field(F_KEY_PRESSED, "avb", "h", "Z")
                 .field(F_SHOW_DEBUG, "avh", "aC", "Z")
-                .method("net/minecraft/client/network/NetHandlerPlayClient#addToSendQueue", "net/minecraft/client/network/NetHandlerPlayClient", "func_147297_a", "(Lnet/minecraft/network/Packet;)V")
-                .field(F_SEND_QUEUE, "net/minecraft/client/entity/EntityPlayerSP", "field_71174_a", "Lnet/minecraft/client/network/NetHandlerPlayClient;");
+                .method("net/minecraft/client/network/NetHandlerPlayClient#addToSendQueue",
+                        "bcy", "a", "(Lff;)V")
+                .field(F_SEND_QUEUE, "bew", "a", "Lbcy;")
+                .field(F_ENTITY_IS_DEAD, "pk", "I", "Z");
     }
 }

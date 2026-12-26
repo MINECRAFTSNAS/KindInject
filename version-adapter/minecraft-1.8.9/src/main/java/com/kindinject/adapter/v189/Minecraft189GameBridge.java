@@ -23,6 +23,7 @@ final class Minecraft189GameBridge implements GameBridge {
     private Class<?> chatMessageClass;
     private Class<?> playerMovementClass;
     private Class<?> confirmTransactionClass;
+    private final Field isDeadField;
 
     Minecraft189GameBridge(ClassLoader cl, MappingTable m, Object minecraft) {
         this.minecraft = minecraft;
@@ -35,15 +36,23 @@ final class Minecraft189GameBridge implements GameBridge {
         this.sendChat = m.resolveMethod(cl, M_SEND_CHAT);
         MappingTable.Entry init = m.get(M_CHAT_TEXT_INIT);
         this.chatText = MappingTable.findConstructor(m.resolveClass(cl, CHAT_TEXT), init.desc);
+        this.isDeadField = m.resolveField(cl, F_ENTITY_IS_DEAD);
         if (chatText == null) throw new HookException("Mapping did not resolve: " + init);
 
-        try{
+        try {
             this.keepAliveClass = Class.forName("net.minecraft.network.play.client.C00PacketKeepAlive", false, cl);
             this.chatMessageClass = Class.forName("net.minecraft.network.play.client.C01PacketChatMessage", false, cl);
             this.playerMovementClass = Class.forName("net.minecraft.network.play.client.C03PacketPlayer", false, cl);
             this.confirmTransactionClass = Class.forName("net.minecraft.network.play.client.C0FPacketConfirmTransaction", false, cl);
-        } catch (ClassNotFoundException e){
+        } catch (ClassNotFoundException forgeFailed) {
+            try {
+                this.keepAliveClass = Class.forName("io", false, cl);
+                this.chatMessageClass = Class.forName("ie", false, cl);
+                this.playerMovementClass = Class.forName("ip", false, cl);
+                this.confirmTransactionClass = Class.forName("li", false, cl);
+            } catch (ClassNotFoundException vanillaFailed){
 
+            }
         }
     }
 
@@ -107,5 +116,15 @@ final class Minecraft189GameBridge implements GameBridge {
             return PacketKind.CONFIRM_TRANSACTION;
         }
         return PacketKind.OTHER;
+    }
+
+    @Override
+    public boolean isPlayerDead() {
+        Object p = player();
+        if (p == null) {
+            return false;
+        }
+        Object dead = Reflect.get(isDeadField, p);
+        return Boolean.TRUE.equals(dead);
     }
 }

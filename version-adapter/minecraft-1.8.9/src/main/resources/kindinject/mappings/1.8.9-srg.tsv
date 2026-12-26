@@ -59,3 +59,4 @@ net/minecraft/client/settings/KeyBinding#pressed	net/minecraft/client/settings/K
 net/minecraft/client/settings/GameSettings#showDebugInfo	net/minecraft/client/settings/GameSettings	field_74330_P	Z
 net/minecraft/client/network/NetHandlerPlayClient#addToSendQueue	net/minecraft/client/network/NetHandlerPlayClient	func_147297_a	(Lnet/minecraft/network/Packet;)V
 net/minecraft/client/entity/EntityPlayerSP#sendQueue	net/minecraft/client/entity/EntityPlayerSP	field_71174_a	Lnet/minecraft/client/network/NetHandlerPlayClient;
+net/minecraft/entity/Entity#isDead	net/minecraft/entity/Entity	field_70128_L	Z
