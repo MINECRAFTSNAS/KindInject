@@ -9,7 +9,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Placeholder module with no effect on the game. Toggling it only writes to the client log and
- * counts state changes, which verifies the ModuleManager lifecycle end to end.
+ * counts state changes, which verifies the ModuleManager lifecycle end to end. Test-only since
+ * 2026-12-26: the client no longer ships demo modules.
  */
 public class DemoModule extends Module {
     private static final AtomicInteger TOGGLES = new AtomicInteger();
@@ -27,6 +28,11 @@ public class DemoModule extends Module {
 
     @Override
     public String iconId() { return "demo"; }
+
+    /** One demo per category, as the client shipped them before 2026-12-26. */
+    public static void registerTestDemos(com.kindinject.client.module.ModuleManager mm) {
+        for (Category c : Category.values()) mm.register(new DemoModule(c, ClientLogger.STDOUT));
+    }
 
     public static int toggleCount() { return TOGGLES.get(); }
 

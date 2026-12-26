@@ -4,7 +4,7 @@
 
 KindInject is a Minecraft Java Edition runtime client framework that is **independent of Forge/Fabric**. It is not a mod itself. A desktop injector uses the Java Attach API to load a Java agent into a Minecraft process **that you started yourself** (vanilla, OptiFine or Forge); the agent hooks game methods at runtime with ASM, initializes the client core and draws a ClickGUI inside the game.
 
-> This phase contains the injection framework, client core, ClickGUI and injection verification. The Combat / Movement / Player / Render / Other categories only hold **demo modules with no gameplay effect**; real features are left for future, properly licensed modules.
+> This phase contains the injection framework, client core, ClickGUI and injection verification. Combat / Movement / Player / Render / Other: the demo modules were removed on 2026-12-26 (kept only in tests); Combat and Player are empty for now.
 
 ![ClickGUI 1.21.11](docs/screenshots/1.21.11-03-settings-panel.png)
 
@@ -87,7 +87,7 @@ common/                    handshake protocol, stages, version constants (Java 8
 adapter-api/               MinecraftAdapter, MappingTable, GameHook/InsertCallHook/CancellableHeadHook, HookBridge (Java 8)
 client-core/               Client, EventBus, Module/Category/Settings, ModuleManager, CommandManager, GameBridge, ChatUtil (Java 8)
 clickgui/                  version independent ClickGUI layout/animation/theme (Java 8)
-modules/                   module slots for the five categories + demo modules (Java 8)
+modules/                   module slots for the five categories (Java 8)
 version-adapter/
   minecraft-1.8.9/         Minecraft189Adapter / Mappings / Hooks / Input / Renderer / ClickGUI / GameBridge
   minecraft-1.21.11/       Minecraft12111Adapter / Mappings / Hooks / Input / Renderer / ClickGUI / GameBridge

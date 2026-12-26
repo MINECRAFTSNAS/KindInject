@@ -4,7 +4,7 @@
 
 KindInject 是一个**独立于 Forge/Fabric** 的 Minecraft Java 版运行时客户端框架（自身不是 Mod）：桌面注入器（Injector）通过 Java Attach API 把 Java Agent 加载进**你自己启动的** Minecraft 进程（原版、OptiFine 或 Forge），Agent 用 ASM 在运行时挂钩游戏方法，初始化客户端核心，并在游戏内绘制 ClickGUI。
 
-> 当前阶段只包含注入框架、客户端核心、ClickGUI 和注入状态验证。Combat / Movement / Player / Render / Other 五个分类目前只有**无游戏影响的 Demo 模块**，具体功能留给日后接入的、具有合法授权的模块。
+> 当前阶段只包含注入框架、客户端核心、ClickGUI 和注入状态验证。Combat / Movement / Player / Render / Other 五个分类：Demo 模块已于 2026-12-26 移除（只保留在测试里），目前 Combat、Player 为空分类。
 
 ![ClickGUI 1.21.11](docs/screenshots/1.21.11-03-settings-panel.png)
 
@@ -87,7 +87,7 @@ common/                    握手协议、阶段、版本常量（Java 8）
 adapter-api/               MinecraftAdapter、MappingTable、GameHook/InsertCallHook/CancellableHeadHook、HookBridge（Java 8）
 client-core/               Client、EventBus、Module/Category/Settings、ModuleManager、CommandManager、GameBridge、ChatUtil（Java 8）
 clickgui/                  与版本无关的 ClickGUI 布局/动画/主题（Java 8）
-modules/                   五个分类的模块槽 + Demo 模块（Java 8）
+modules/                   五个分类的模块槽（Java 8）
 version-adapter/
   minecraft-1.8.9/         Minecraft189Adapter / Mappings / Hooks / Input / Renderer / ClickGUI / GameBridge
   minecraft-1.21.11/       Minecraft12111Adapter / Mappings / Hooks / Input / Renderer / ClickGUI / GameBridge

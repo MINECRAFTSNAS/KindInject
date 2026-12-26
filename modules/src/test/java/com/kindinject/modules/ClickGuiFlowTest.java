@@ -108,6 +108,7 @@ class ClickGuiFlowTest {
     private static ModuleManager modules() {
         ModuleManager mm = new ModuleManager(new EventBus(null));
         DefaultModules.registerAll(mm, ClientLogger.STDOUT, "1.8.9");
+        DemoModule.registerTestDemos(mm);
         return mm;
     }
 
@@ -239,7 +240,8 @@ class ClickGuiFlowTest {
         }
 
         click(gui, r, t += 10 * MS, "cat:MOVEMENT", 0);
-        Module demo = mm.byCategory(Category.MOVEMENT).get(0);
+        Module demo = null;
+        for (Module x : mm.byCategory(Category.MOVEMENT)) if (x instanceof DemoModule) demo = x;
         int before = DemoModule.toggleCount();
         click(gui, r, t += 10 * MS, "switch:" + demo.id(), 0);
         assertTrue(demo.isEnabled());
@@ -643,6 +645,7 @@ class ClickGuiFlowTest {
         EventBus bus = new EventBus(null);
         ModuleManager mm = new ModuleManager(bus);
         DefaultModules.registerAll(mm, ClientLogger.STDOUT, "1.8.9");
+        DemoModule.registerTestDemos(mm);
         DemoModule demo = (DemoModule) mm.byCategory(Category.COMBAT).get(0);
         bus.post(new TickEvent(1));
         assertEquals(0, demo.updates());
