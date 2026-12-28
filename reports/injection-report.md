@@ -113,6 +113,8 @@
 
 测试后已把两个客户端恢复为测试前状态（Sprint、HUD 关闭，Sprint 未隐藏）。截图见 `docs/screenshots/`。
 
+同轮补测 Demo Module 删除后的空分类界面：1.8.9 与 1.21.11 打开 ClickGUI 都显示 “No modules registered in Combat / Modules are added through the Module API.”，Client Info 显示 `Modules 5 (0 on)`（截图 `189-gui-empty-category.png`、`121-gui-empty-category.png`）。
+
 ## 2026-12-26 Windows 实测（用户）
 
 - 环境：Windows，原版 1.21.11，Java 21.0.12.1，注入器 JDK 21。
