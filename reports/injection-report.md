@@ -98,6 +98,21 @@
 
 2026-12-24 补测 Forge 1.21.11 + OptiFine：OptiFine 官网标注 HD U J9 对应 Forge 61.0.8（0.4.0 当时测的是 61.2.5），按 61.0.8 重搭一套后注入成功，OptiFine 以 Forge mod 方式加载（日志 `[OptiFine] Disable Forge light pipeline`），6 个 Hook 全部落在 `net/minecraft/client/gui/Gui` 等 Mojang 名类上。截图：`docs/screenshots/forge-optifine-1.21.11-clickgui.png`、`forge-optifine-1.21.11-hud.png`。
 
+## 2026-12-28 F3 隐藏 + 命令系统（真实游戏，Linux ARM64，Xvfb）
+
+原版 1.8.9（Java 8）与 1.21.11（Java 21）各注入一次（`INJECTION SUCCESS`），在游戏内逐条执行：
+
+| 验证项 | 1.8.9 | 1.21.11 | 结果 |
+|---|---|---|---|
+| HUD 显示 | `.toggle hud` → `HUD: ON`，左上角出现 `Sprint` 行 | 同左 | 通过 |
+| F3 隐藏 | F3 打开调试屏时 HUD 行消失，再按 F3 恢复 | 同左 | 通过（截图 `189-f3-hud-hidden.png`、`121-f3-hud-hidden.png`） |
+| `.help` | 列出 bind / config / toggle / hide / show / help / `<module>` | 同左 | 通过（截图 `189-commands-help.png`、`121-commands-help.png`） |
+| `.toggle <模块>` | `.toggle sprint` → `Sprint: ON`，`.toggle sprint off` → `OFF` | 同左 | 通过 |
+| `.hide` / `.show` | `.hide sprint` → `Sprint has been hidden in HUD`，HUD 行消失；`.show sprint` 恢复 | 同左 | 通过 |
+| 命令不发往服务器 | 聊天栏只出现本地 `[KindInject]` 提示 | 同左 | 通过 |
+
+测试后已把两个客户端恢复为测试前状态（Sprint、HUD 关闭，Sprint 未隐藏）。截图见 `docs/screenshots/`。
+
 ## 2026-12-26 Windows 实测（用户）
 
 - 环境：Windows，原版 1.21.11，Java 21.0.12.1，注入器 JDK 21。

@@ -31,7 +31,7 @@
 - Fixed in 0.2.0: 1.21.11 注入 VerifyError（HUD Hook 在返回处读局部变量）；退出时保存配置 `NoClassDefFoundError`。
 - Fixed in 0.1.1: false "Target JVM refused to load the agent: 0" on Windows when injecting a Java 8 (1.8.9) game. The agent stays loaded in a game where this happened; restart the game before injecting again for a clean run.
 
-- 2026-12-25: HUD hides while the F3 debug screen is open (`GameBridge.isDebugScreenOpen`: 1.8.9 `GameSettings.showDebugInfo`, 1.21.11 `Minecraft.getDebugOverlay().showDebugScreen()`). Names checked against the real client jars and official mappings; overlay lines added by hand because the mapping tests currently fail on entries outside this change. Not yet verified in a running game.
+- 2026-12-25: HUD hides while the F3 debug screen is open (`GameBridge.isDebugScreenOpen`: 1.8.9 `GameSettings.showDebugInfo`, 1.21.11 `Minecraft.getDebugOverlay().showDebugScreen()`). Names checked against the real client jars and official mappings; overlay lines added by hand because the mapping tests currently fail on entries outside this change. 2026-12-28 verified in real vanilla 1.8.9 and 1.21.11: HUD disappears while F3 is open and returns when it closes (`docs/screenshots/189-f3-hud-hidden.png`, `121-f3-hud-hidden.png`).
 
 - 2026-12-25：用户报告原版 1.8.9 注入停在映射校验（`NetHandlerPlayClient#addToSendQueue`、`EntityPlayerSP#sendQueue` 在原版混淆环境下找不到类）。这两条来自用户的 Blink 提交 6c5beda，按约定不由我们修复；Forge 1.8.9 不受影响。
 
